@@ -2587,6 +2587,143 @@ Teks:\n${rawText}`;
             openCourseMenu('Kanji N5 Dasar');
             lucide.createIcons();
         });
+        /**
+ * 1. Ambil semua karakter Kanji unik dari teks PDF
+ */
+function extractUniqueKanji(text) {
+    const matches = text.match(/[\u4e00-\u9faf]/g) || [];
+    return [...new Set(matches)];
+}
+
+/**
+ * 2. Panggil Gemini API per batch untuk mendapatkan Onyomi, Kunyomi, Arti, & Contoh
+ */
+async function fetchKanjiBatchFromAI(kanjiBatch, activeKey) {
+    const prompt = `
+Berikan data kamus untuk daftar Kanji Jepang berikut: ${kanjiBatch.join(', ')}.
+Kembalikan HANYA array JSON valid tanpa teks tambahan dengan format:
+[
+  {
+    "char": "水",
+    "onyomi": "スイ",
+    "kunyomi": "みず",
+    "meaning": "Air",
+    "notes": "水曜日 (すいようび) - Hari Rabu"
+  }
+]
+Aturan:
+- onyomi dalam Katakana (pisahkan dengan koma jika lebih dari satu).
+- kunyomi dalam Hiragana (pisahkan dengan koma jika lebih dari satu).
+- meaning dalam Bahasa Indonesia singkat dan akurat.
+- notes berisi 1 contoh kata beserta bacaan hiragana dan artinya.
+`;
+
+    const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(activeKey)}`,
+        {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json"
+                }
+            })
+        }
+    );
+
+    if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData?.error?.message || `HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+    return JSON.parse(rawText);
+}
+
+/**
+ * 3. Fungsi Utama: Ekstrak, Filter Duplikat, Proses per Batch, & Simpan ke localStorage
+ */
+async function importKanjiFromPdfText(pdfText, storageKey = 'panjutsu_cards', courseName = 'Kanji N5 Dasar') {
+    // Ambil API Key yang tersimpan di browser
+    const activeKey = localStorage.getItem('gemini_api_key') || (typeof apiKey !== 'undefined' ? apiKey : '');
+    if (!activeKey) {
+        alert('Silakan isi Gemini API Key terlebih dahulu di menu pengaturan!');
+        return;
+    }
+
+    // Ambil data kartu yang sudah ada di localStorage
+    const existingCards = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    
+    // Buat Set berisi karakter Kanji yang SUDAH ADA agar pengecekan cepat & akurat
+    const existingKanjiSet = new Set(
+        existingCards
+            .filter(item => item.type === 'kanji' || (item.char && item.char.length === 1))
+            .map(item => item.char.trim())
+    );
+
+    // Ekstrak semua kanji dari PDF, lalu buang yang sudah ada di localStorage
+    const allKanjiInPdf = extractUniqueKanji(pdfText);
+    const newKanjiList = allKanjiInPdf.filter(k => !existingKanjiSet.has(k));
+
+    if (newKanjiList.length === 0) {
+        showToast('Semua Kanji di PDF ini sudah ada (tidak ada duplikat baru).');
+        return;
+    }
+
+    const BATCH_SIZE = 25;
+    let totalAdded = 0;
+
+    for (let i = 0; i < newKanjiList.length; i += BATCH_SIZE) {
+        const batch = newKanjiList.slice(i, i + BATCH_SIZE);
+        const batchNum = Math.floor(i / BATCH_SIZE) + 1;
+        const totalBatches = Math.ceil(newKanjiList.length / BATCH_SIZE);
+
+        showToast(`Memproses Kanji batch ${batchNum}/${totalBatches} (${batch.length} kanji)...`);
+
+        try {
+            const results = await fetchKanjiBatchFromAI(batch, activeKey);
+
+            results.forEach(item => {
+                const char = (item.char || '').trim();
+                // Double-check agar tidak pernah masuk duplikat dari balasan AI
+                if (!char || existingKanjiSet.has(char)) return;
+
+                existingKanjiSet.add(char);
+                existingCards.push({
+                    id: Date.now() + Math.random(),
+                    course: courseName,
+                    type: 'kanji',
+                    char: char,
+                    onyomi: item.onyomi || '-',
+                    kunyomi: item.kunyomi || '-',
+                    meaning: item.meaning || '-',
+                    notes: item.notes || '',
+                    level: 0,
+                    nextReview: Date.now()
+                });
+                totalAdded++;
+            });
+
+            // Simpan bertahap ke localStorage tiap batch selesai
+            localStorage.setItem(storageKey, JSON.stringify(existingCards));
+
+            // Jeda singkat antar batch agar tidak terkena rate limit API
+            if (i + BATCH_SIZE < newKanjiList.length) {
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+        } catch (err) {
+            console.error(`Gagal pada batch ${batchNum}:`, err);
+            showToast(`Gagal batch ${batchNum}: ${err.message}`);
+            break;
+        }
+    }
+
+    showToast(`Selesai! ${totalAdded} Kanji baru ditambahkan (${allKanjiInPdf.length - newKanjiList.length} duplikat dilewati).`);
+    // Panggil fungsi refresh UI Anda di sini jika ada, misalnya:
+    // if (typeof renderStudyCard === 'function') renderStudyCard();
+}
     </script>
 </body>
 </html>
