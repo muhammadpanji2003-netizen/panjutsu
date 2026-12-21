@@ -495,6 +495,14 @@
                             <option value="mastered">Kata yang Sudah Dipelajari</option>
                         </select>
                     </div>
+                    <div>
+    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Panjang Cerita</label>
+    <select id="story-length" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="pendek">Pendek (3–4 kalimat)</option>
+        <option value="sedang" selected>Sedang (6–8 kalimat)</option>
+        <option value="panjang">Panjang (10–12 kalimat / 2 paragraf)</option>
+    </select>
+</div>
                 </div>
 
                 <button onclick="generateAiReading()" id="btn-generate-ai" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
@@ -523,6 +531,12 @@
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kosakata yang Dipakai</span>
                     <div id="ai-story-vocab" class="flex flex-wrap gap-1.5 mt-2"></div>
                 </div>
+                <div id="story-quiz-container" class="mt-6 pt-5 border-t border-slate-200 hidden">
+    <h4 class="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-3">
+        Kuis Pemahaman Bacaan
+    </h4>
+    <div id="story-quiz-list" class="space-y-4"></div>
+</div>
             </div>
         </section>
 
@@ -2041,14 +2055,30 @@
             btn.innerHTML = `<div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div><span>Menyusun Cerita Jepang...</span>`;
 
             try {
-                const prompt = `Buatlah cerita pendek bahasa Jepang tingkat dasar (N5/N4, 4-6 kalimat) yang natural dan menarik menggunakan beberapa kata berikut: ${vocabSummary}.
+                const lengthChoice = document.getElementById('story-length')?.value || 'sedang';
+        const lengthInstruction = {
+            pendek: '3-4 kalimat singkat (1 paragraf)',
+            sedang: '6-8 kalimat yang mengalir alami (1-2 paragraf)',
+            panjang: '10-12 kalimat yang detail dan alami (2-3 paragraf)'
+        }[lengthChoice];
+
+        const prompt = `Buatlah cerita bahasa Jepang tingkat dasar (N5/N4) dengan panjang ${lengthInstruction} yang natural dan menarik menggunakan beberapa kata berikut: ${wordsText}.
+Sertakan juga 3 soal kuis pilihan ganda tentang isi cerita tersebut.
 Balas HANYA dalam format JSON valid tanpa markdown backticks seperti ini:
 {
   "title": "Judul Cerita (Indonesia)",
   "japanese": "Teks cerita lengkap dengan Kanji",
   "hiragana": "Teks cerita lengkap dalam Hiragana agar mudah dibaca",
   "indonesian": "Terjemahan lengkap dalam bahasa Indonesia",
-  "usedWords": ["Kata1 (arti)", "Kata2 (arti)"]
+  "usedWords": ["Kata1 (arti)", "Kata2 (arti)"],
+  "quiz": [
+    {
+      "question": "Pertanyaan tentang isi cerita",
+      "options": ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"],
+      "answerIndex": 0,
+      "explanation": "Penjelasan singkat mengapa jawaban itu benar"
+    }
+  ]
 }`;
                 const raw = await callGeminiText(prompt);
                 if (!raw) throw new Error('Respons AI kosong.');
@@ -2061,6 +2091,7 @@ Balas HANYA dalam format JSON valid tanpa markdown backticks seperti ini:
                 document.getElementById('ai-story-jp').textContent = parsed.japanese || '';
                 document.getElementById('ai-story-kana').textContent = parsed.hiragana || '';
                 document.getElementById('ai-story-id').textContent = parsed.indonesian || '';
+                renderStoryQuiz(parsed.quiz);
                 document.getElementById('ai-story-vocab').innerHTML = (parsed.usedWords || []).map(w =>
                     `<span class="kanji-font px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">${w}</span>`
                 ).join('');
@@ -2779,6 +2810,68 @@ if (typeof saveData === 'function') saveData();
         // Refresh tampilan jika ada fungsi render
         if (typeof renderStudyCard === 'function') renderStudyCard();
     }
+}
+        function renderStoryQuiz(quizItems) {
+    const container = document.getElementById('story-quiz-container');
+    const list = document.getElementById('story-quiz-list');
+    if (!container || !list) return;
+
+    if (!Array.isArray(quizItems) || quizItems.length === 0) {
+        container.classList.add('hidden');
+        return;
+    }
+
+    container.classList.remove('hidden');
+    list.innerHTML = '';
+
+    quizItems.forEach((q, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl bg-slate-50 border border-slate-200';
+
+        const questionEl = document.createElement('p');
+        questionEl.className = 'text-sm font-semibold text-slate-800 mb-3';
+        questionEl.textContent = `${qIdx + 1}. ${q.question}`;
+        card.appendChild(questionEl);
+
+        const optionsWrap = document.createElement('div');
+        optionsWrap.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+        const feedbackEl = document.createElement('p');
+        feedbackEl.className = 'text-xs mt-2.5 hidden font-medium';
+
+        q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'text-left px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-sm text-slate-700 transition';
+            btn.textContent = optText;
+
+            btn.onclick = () => {
+                // Nonaktifkan semua tombol di soal ini setelah dijawab
+                Array.from(optionsWrap.children).forEach(b => b.disabled = true);
+
+                const isCorrect = optIdx === q.answerIndex;
+                if (isCorrect) {
+                    btn.className = 'text-left px-3 py-2 rounded-lg border border-emerald-500 bg-emerald-50 text-sm text-emerald-800 font-semibold';
+                    feedbackEl.className = 'text-xs mt-2.5 text-emerald-700 font-medium';
+                    feedbackEl.textContent = `Benar! ${q.explanation || ''}`;
+                } else {
+                    btn.className = 'text-left px-3 py-2 rounded-lg border border-rose-500 bg-rose-50 text-sm text-rose-800 font-semibold';
+                    const correctBtn = optionsWrap.children[q.answerIndex];
+                    if (correctBtn) {
+                        correctBtn.className = 'text-left px-3 py-2 rounded-lg border border-emerald-500 bg-emerald-50 text-sm text-emerald-800 font-semibold';
+                    }
+                    feedbackEl.className = 'text-xs mt-2.5 text-rose-700 font-medium';
+                    feedbackEl.textContent = `Kurang tepat. ${q.explanation || ''}`;
+                }
+            };
+
+            optionsWrap.appendChild(btn);
+        });
+
+        card.appendChild(optionsWrap);
+        card.appendChild(feedbackEl);
+        list.appendChild(card);
+    });
 }
     </script>
 </body>
