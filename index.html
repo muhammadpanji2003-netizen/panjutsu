@@ -84,6 +84,10 @@
                         <span>🔥</span>
                         <span id="daily-progress-text">0/30 Hari Ini</span>
                     </span>
+                    <button type="button" onclick="openApiKeyModal()" id="api-key-btn" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200 text-xs font-semibold flex items-center gap-1 transition" title="Pengaturan Gemini API Key">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline" id="api-key-status-text">API Key</span>
+                    </button>
                     <span id="total-badge" class="md:hidden px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
                         0 Item
                     </span>
@@ -777,6 +781,42 @@
                 <div class="flex justify-center gap-2 pt-2">
                     <button type="button" onclick="openQuizModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Ulangi Kuis</button>
                     <button type="button" onclick="closeQuizModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengaturan Gemini API Key (Aman di localStorage Browser) -->
+    <div id="api-key-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Pengaturan Gemini API Key</h3>
+                        <p class="text-[11px] text-slate-500">Aman — hanya tersimpan di browser perangkat ini</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeApiKeyModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Agar fitur <strong>Bacaan AI</strong>, <strong>Koreksi Kalimat Bunpou</strong>, dan <strong>Import PDF AI</strong> berjalan tanpa terblokir GitHub Secret Scanning, tempelkan API Key dari <a href="https://aistudio.google.com/apikey" target="_blank" class="text-indigo-600 font-semibold underline">Google AI Studio</a> di bawah ini.
+                </p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Gemini API Key</label>
+                    <input type="password" id="api-key-input" placeholder="AIza... atau AQ..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" onclick="clearApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Hapus Key</button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                    <button type="button" onclick="saveApiKey()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Simpan</button>
                 </div>
             </div>
         </div>
@@ -1878,7 +1918,65 @@
         }
 
         // ==================== GEMINI AI HELPER & BACAAN AI ====================
+        function getActiveApiKey() {
+            const savedKey = (localStorage.getItem('panjutsu_gemini_api_key') || '').trim();
+            return savedKey || apiKey;
+        }
+
+        function updateApiKeyBadge() {
+            const btn = document.getElementById('api-key-btn');
+            const statusText = document.getElementById('api-key-status-text');
+            if (!btn) return;
+            const hasKey = Boolean(getActiveApiKey());
+            if (hasKey) {
+                btn.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-200');
+                btn.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+                if (statusText) statusText.textContent = 'AI Aktif';
+            } else {
+                btn.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200');
+                btn.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+                if (statusText) statusText.textContent = 'API Key';
+            }
+        }
+
+        function openApiKeyModal() {
+            const input = document.getElementById('api-key-input');
+            if (input) input.value = localStorage.getItem('panjutsu_gemini_api_key') || '';
+            document.getElementById('api-key-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('api-key-modal').classList.add('hidden');
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('api-key-input').value.trim();
+            if (!val) {
+                showToast('Masukkan API Key terlebih dahulu.');
+                return;
+            }
+            localStorage.setItem('panjutsu_gemini_api_key', val);
+            updateApiKeyBadge();
+            closeApiKeyModal();
+            showToast('API Key tersimpan aman di browser ini!');
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem('panjutsu_gemini_api_key');
+            document.getElementById('api-key-input').value = '';
+            updateApiKeyBadge();
+            closeApiKeyModal();
+            showToast('API Key dihapus dari browser ini.');
+        }
+
         async function callGeminiText(prompt, imageBase64 = null) {
+            const activeKey = getActiveApiKey();
+            if (!activeKey) {
+                openApiKeyModal();
+                throw new Error('API Key belum diatur');
+            }
+
             const parts = [{ text: prompt }];
             if (imageBase64) {
                 parts.push({
@@ -1889,7 +1987,7 @@
                 });
             }
 
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${activeKey}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -2469,6 +2567,7 @@ Teks:\n${rawText}`;
 
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
+            updateApiKeyBadge();
             openCourseMenu('Kanji N5 Dasar');
             lucide.createIcons();
         });
