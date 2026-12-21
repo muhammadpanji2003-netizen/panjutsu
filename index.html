@@ -2724,6 +2724,56 @@ async function importKanjiFromPdfText(pdfText, storageKey = 'panjutsu_cards', co
     // Panggil fungsi refresh UI Anda di sini jika ada, misalnya:
     // if (typeof renderStudyCard === 'function') renderStudyCard();
 }
+        function checkAndCleanDuplicateKanji(storageKey = 'panjutsu_cards') {
+    const cards = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (cards.length === 0) {
+        alert('Data Kanji masih kosong.');
+        return;
+    }
+
+    const seenKanji = new Map(); // Menyimpan kanji pertama yang ditemukan
+    const duplicates = [];       // Daftar kanji yang duplikat
+    const uniqueCards = [];      // Data bersih tanpa duplikat
+
+    cards.forEach(item => {
+        // Cek hanya item bertipe kanji atau berkarakter 1 huruf kanji
+        const isKanji = item.type === 'kanji' || (item.char && item.char.trim().length === 1);
+        
+        if (!isKanji) {
+            uniqueCards.push(item); // Item selain kanji (misal: kotoba/bunpou) tetap dipertahankan
+            return;
+        }
+
+        const char = item.char.trim();
+        if (seenKanji.has(char)) {
+            duplicates.push(char);
+        } else {
+            seenKanji.set(char, item);
+            uniqueCards.push(item);
+        }
+    });
+
+    if (duplicates.length === 0) {
+        alert('Aman! Tidak ada Kanji yang duplikat.');
+        return;
+    }
+
+    // Tampilkan daftar kanji yang dobel (tanpa mengulang nama yang sama di pesan)
+    const uniqueDupList = [...new Set(duplicates)];
+    const confirmClean = confirm(
+        `Ditemukan ${duplicates.length} data Kanji duplikat:\n` +
+        `${uniqueDupList.join(', ')}\n\n` +
+        `Klik OK untuk menghapus semua duplikatnya (data pertama tetap disimpan).`
+    );
+
+    if (confirmClean) {
+        localStorage.setItem(storageKey, JSON.stringify(uniqueCards));
+        alert(`Selesai! ${duplicates.length} Kanji duplikat berhasil dihapus.`);
+        
+        // Refresh tampilan jika ada fungsi render
+        if (typeof renderStudyCard === 'function') renderStudyCard();
+    }
+}
     </script>
 </body>
 </html>
