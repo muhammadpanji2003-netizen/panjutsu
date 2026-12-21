@@ -2972,6 +2972,155 @@ function beginFilteredQuiz() {
         showQuizQuestion();
     }
 }
+        let filteredQuizState = {
+    questions: [],
+    currentIndex: 0,
+    score: 0
+};
+
+function getKanjiReading(item) {
+    // Ambil field cara baca yang tersedia di data kanjiList kamu
+    if (item.reading && String(item.reading).trim()) return String(item.reading).trim();
+    if (item.furigana && String(item.furigana).trim()) return String(item.furigana).trim();
+    if (item.hiragana && String(item.hiragana).trim()) return String(item.hiragana).trim();
+    const parts = [];
+    if (item.onyomi && String(item.onyomi).trim()) parts.push(String(item.onyomi).trim());
+    if (item.kunyomi && String(item.kunyomi).trim()) parts.push(String(item.kunyomi).trim());
+    return parts.join(' / ');
+}
+
+function isSingleKanji(item) {
+    // 1. Jika ada properti category/type yang jelas, pakai itu dulu
+    const t = String(item.type || item.category || '').toLowerCase().trim();
+    if (t === 'kotoba' || t === 'vocab' || t === 'kosakata') return false;
+    if (t === 'kanji' || t === 'satuan') return true;
+
+    // 2. Fallback ketat: benar-benar hanya 1 karakter Kanji (rentang Unicode CJK)
+    const ch = String(item.char || '').trim();
+    return [...ch].length === 1 && /[\u4e00-\u9faf]/.test(ch);
+}
+
+function openQuizSetup() {
+    document.getElementById('quiz-modal')?.classList.remove('hidden');
+    document.getElementById('quiz-setup-area')?.classList.remove('hidden');
+    document.getElementById('quiz-question-area')?.classList.add('hidden');
+}
+
+function beginFilteredQuiz() {
+    if (typeof kanjiList === 'undefined' || !Array.isArray(kanjiList) || kanjiList.length === 0) {
+        alert('Data Kanji masih kosong.');
+        return;
+    }
+
+    const typeFilter = document.getElementById('quiz-type-select')?.value || 'all';
+    const levelFilter = document.getElementById('quiz-filter-select')?.value || 'all';
+    const percent = parseInt(document.getElementById('quiz-percent-select')?.value, 10) || 50;
+
+    // Ambil hanya data yang punya huruf DAN cara baca
+    let pool = kanjiList.filter(k => k.char && getKanjiReading(k) !== '');
+
+    // 1. Filter Jenis Materi (ketat: Kanji Satuan vs Kotoba)
+    if (typeFilter === 'kanji') {
+        pool = pool.filter(k => isSingleKanji(k));
+    } else if (typeFilter === 'kotoba') {
+        pool = pool.filter(k => !isSingleKanji(k));
+    }
+
+    // 2. Filter Status Hafalan
+    if (levelFilter === 'mastered') {
+        pool = pool.filter(k => (k.level || 0) >= 2);
+    } else if (levelFilter === 'learning') {
+        pool = pool.filter(k => (k.level || 0) < 2);
+    }
+
+    if (pool.length === 0) {
+        alert('Tidak ada data dengan cara baca yang cocok dengan filter tersebut.');
+        return;
+    }
+
+    // 3. Acak dan hitung persentase jumlah soal
+    const shuffled = [...pool].sort(() => 0.5 - Math.random());
+    const count = Math.max(1, Math.round((percent / 100) * shuffled.length));
+
+    filteredQuizState = {
+        questions: shuffled.slice(0, count),
+        currentIndex: 0,
+        score: 0
+    };
+
+    document.getElementById('quiz-setup-area')?.classList.add('hidden');
+    document.getElementById('quiz-question-area')?.classList.remove('hidden');
+
+    renderReadingQuizQuestion();
+}
+
+function renderReadingQuizQuestion() {
+    const { questions, currentIndex, score } = filteredQuizState;
+    const current = questions[currentIndex];
+    const correctReading = getKanjiReading(current);
+
+    const progressLabel = document.getElementById('quiz-progress-label');
+    if (progressLabel) {
+        progressLabel.textContent = `Soal ${currentIndex + 1} dari ${questions.length} • Skor: ${score}`;
+    }
+
+    const hintEl = document.getElementById('quiz-prompt-hint');
+    if (hintEl) hintEl.textContent = 'Bagaimana cara baca kanji ini?';
+
+    const charEl = document.getElementById('quiz-char');
+    if (charEl) charEl.textContent = current.char;
+
+    // Cari wadah tombol pilihan ganda (menyesuaikan ID yang ada di modal kamu)
+    const optionsEl = document.getElementById('quiz-options') || document.querySelector('#quiz-question-area .grid');
+    if (!optionsEl) return;
+
+    // Ambil 3 pengecoh cara baca dari sesama jenis (satuan/kotoba) agar lebih menantang
+    const sameTypePool = kanjiList.filter(k => isSingleKanji(k) === isSingleKanji(current));
+    const distractors = [...new Set(
+        sameTypePool
+            .map(k => getKanjiReading(k))
+            .filter(r => r && r !== correctReading)
+    )].sort(() => 0.5 - Math.random()).slice(0, 3);
+
+    const options = [correctReading, ...distractors].sort(() => 0.5 - Math.random());
+
+    optionsEl.innerHTML = '';
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-sm font-semibold text-slate-700 transition';
+        btn.textContent = opt;
+
+        btn.onclick = () => {
+            Array.from(optionsEl.children).forEach(b => (b.disabled = true));
+
+            if (opt === correctReading) {
+                filteredQuizState.score++;
+                btn.className = 'w-full px-4 py-3 rounded-xl border border-emerald-500 bg-emerald-50 text-sm font-bold text-emerald-800';
+            } else {
+                btn.className = 'w-full px-4 py-3 rounded-xl border border-rose-500 bg-rose-50 text-sm font-bold text-rose-800';
+                Array.from(optionsEl.children).forEach(b => {
+                    if (b.textContent === correctReading) {
+                        b.className = 'w-full px-4 py-3 rounded-xl border border-emerald-500 bg-emerald-50 text-sm font-bold text-emerald-800';
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                filteredQuizState.currentIndex++;
+                if (filteredQuizState.currentIndex >= questions.length) {
+                    const pct = Math.round((filteredQuizState.score / questions.length) * 100);
+                    alert(`Kuis selesai! Skor kamu: ${filteredQuizState.score} / ${questions.length} (${pct}%)`);
+                    openQuizSetup();
+                } else {
+                    renderReadingQuizQuestion();
+                }
+            }, 900);
+        };
+
+        optionsEl.appendChild(btn);
+    });
+}
     </script>
 </body>
 </html>
