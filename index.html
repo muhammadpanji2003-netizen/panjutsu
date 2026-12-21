@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PanJutsu: Rumus Bunpou, Kanji & Kotoba</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF.js untuk ekstraksi dokumen PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .kanji-font {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        /* Animasi Flip Kartu 3D */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5 text-sm font-medium max-w-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toast-message">Berhasil disimpan!</span>
+        </div>
+    </div>
+
+    <!-- Header & Navigasi Utama -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 w-full md:w-auto justify-between">
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="openCourseMenu('Kanji N5 Dasar')">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold kanji-font text-lg shadow-sm">
+                        術
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-slate-900 text-base leading-tight">PanJutsu</h1>
+                        <p class="text-[11px] text-slate-500">Rumus Bunpou, Kanji & Kotoba</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="daily-goal-badge" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/70 text-xs font-semibold flex items-center gap-1" title="Target Review Harian">
+                        <span>🔥</span>
+                        <span id="daily-progress-text">0/30 Hari Ini</span>
+                    </span>
+                    <span id="total-badge" class="md:hidden px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                        0 Item
+                    </span>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi Utama -->
+            <nav class="flex flex-wrap items-center justify-center bg-slate-100 p-1 rounded-2xl w-full md:w-auto gap-1">
+                <button onclick="openCourseMenu('Kanji N5 Dasar')" id="tab-kanji" class="nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-indigo-600 shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Kanji</span>
+                </button>
+                <button onclick="openCourseMenu('Minna 1')" id="tab-minna1" class="nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                    <i data-lucide="bookmark" class="w-4 h-4"></i>
+                    <span>Minna 1</span>
+                </button>
+                <button onclick="openCourseMenu('Minna 2')" id="tab-minna2" class="nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                    <i data-lucide="bookmarks" class="w-4 h-4"></i>
+                    <span>Minna 2</span>
+                </button>
+                <button onclick="switchTab('reading')" id="tab-reading" class="nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                    <span>Bacaan AI</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ==================== 1. VIEW: BELAJAR (KANJI / MINNA 1 / MINNA 2) ==================== -->
+        <section id="view-study" class="space-y-6">
+            <!-- Header Menu Aktif & Sub-filter -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 w-full sm:w-auto">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 id="active-course-title" class="font-bold text-slate-900 text-base sm:text-lg">Menu Kanji (N5)</h2>
+                            <span id="course-item-count" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600">0 item</span>
+                        </div>
+                        <p id="active-course-subtitle" class="text-xs text-slate-500">Pilih mode belajar di sebelah kanan</p>
+                    </div>
+                </div>
+
+                <!-- Sub-menu Filter (Di dalam Kanji: Semua / Kanji Satuan / Kotoba / Kuis / + Tambah) -->
+                <div id="kanji-submode-bar" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-full sm:w-auto justify-center">
+                    <button onclick="setStudyMode('all')" id="mode-all" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
+                        Semua
+                    </button>
+                    <button onclick="setStudyMode('kanji')" id="mode-kanji" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">
+                        Kanji Satuan
+                    </button>
+                    <button onclick="setStudyMode('kotoba')" id="mode-kotoba" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">
+                        Kotoba
+                    </button>
+                    <button onclick="switchTab('list')" id="mode-list-kanji" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition flex items-center gap-1">
+                        <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                        <span>Daftar</span>
+                    </button>
+                    <button onclick="openQuizModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition flex items-center gap-1">
+                        <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                        <span>Kuis Cepat</span>
+                    </button>
+                    <button onclick="goAddToCurrentCourse()" id="mode-add-kanji" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Tambah</span>
+                    </button>
+                </div>
+
+                <!-- Sub-menu Khusus Minna 1 & Minna 2 (Kotoba vs Bunpou) -->
+                <div id="minna-submode-bar" class="hidden flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-full sm:w-auto justify-center">
+                    <button onclick="backToMinnaBabList()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 hover:bg-slate-50 shadow-sm transition flex items-center gap-1">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>Daftar Bab</span>
+                    </button>
+                    <button onclick="setMinnaSubTab('kotoba')" id="minna-tab-kotoba" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                        <span>Kotoba</span>
+                    </button>
+                    <button onclick="setMinnaSubTab('bunpou')" id="minna-tab-bunpou" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition flex items-center gap-1.5">
+                        <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                        <span>Bunpou</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== DAFTAR BAB MINNA 1 (1-25) & MINNA 2 (26-50) ==================== -->
+            <div id="minna-bab-overview" class="hidden space-y-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 id="minna-bab-list-heading" class="font-bold text-slate-900 text-base">Daftar Bab Minna 1 (Bab 1 - 25)</h3>
+                        <p class="text-xs text-slate-500">Klik salah satu bab untuk membuka Kotoba & Bunpou, atau klik ikon pensil untuk mengedit judul pembahasan bab.</p>
+                    </div>
+                </div>
+                <div id="minna-bab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- ==================== AREA KOTOBA & FLASHCARD ==================== -->
+            <div id="course-kotoba-section" class="space-y-6">
+                <!-- Bar Switcher Khusus Minna 1 & Minna 2 (Disembunyikan saat di Menu Kanji N5) -->
+                <div id="minna-kotoba-switcher" class="hidden bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="setMinnaKotobaView('flashcard')" id="btn-minna-view-flashcard" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-xs transition">
+                            Mode Flashcard
+                        </button>
+                        <button onclick="setMinnaKotobaView('list')" id="btn-minna-view-list" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                            Daftar Kotoba
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openQuizModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold flex items-center gap-1 transition shadow-sm">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                            <span>Kuis Bab Ini</span>
+                        </button>
+                        <button onclick="goAddToCurrentCourse()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span id="btn-add-course-label">Upload / Input Kotoba Bab Ini</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistik Ringkas -->
+                <div id="study-stats-bar" class="grid grid-cols-3 gap-3">
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+                        <span class="block text-[11px] font-medium text-slate-500">Perlu Diulang</span>
+                        <span id="stat-due" class="text-xl font-bold text-amber-600">0</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+                        <span class="block text-[11px] font-medium text-slate-500">Sudah Hafal</span>
+                        <span id="stat-mastered" class="text-xl font-bold text-emerald-600">0</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-center">
+                        <span class="block text-[11px] font-medium text-slate-500">Total Materi</span>
+                        <span id="stat-total" class="text-xl font-bold text-indigo-600">0</span>
+                    </div>
+                </div>
+
+                <!-- Area Flashcard Utama -->
+                <div id="study-card-area" class="max-w-lg mx-auto">
+                    <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer" onclick="flipCard()">
+                        <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+                            
+                            <!-- SISI DEPAN KARTU -->
+                            <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-slate-200/80 shadow-sm p-6 flex flex-col justify-between items-center">
+                                <div class="w-full flex items-center justify-between">
+                                    <span id="card-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600">
+                                        Kanji Satuan
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="event.stopPropagation(); speakJapanese(currentCard?.char)" class="p-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 transition" title="Dengar Pelafalan">
+                                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                        </button>
+                                        <span id="card-level" class="text-xs font-medium text-slate-400">
+                                            Level 0
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <div class="my-auto flex flex-col items-center">
+                                    <div id="card-front-text" class="kanji-font text-7xl sm:text-8xl font-bold text-slate-800 select-none text-center">
+                                        水
+                                    </div>
+                                </div>
+                                
+                                <p class="text-xs text-slate-400 flex items-center gap-1">
+                                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Klik kartu untuk melihat cara baca & arti
+                                </p>
+                            </div>
+
+                            <!-- SISI BELAKANG KARTU -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white rounded-3xl border-2 border-indigo-200 shadow-md p-6 flex flex-col justify-between overflow-y-auto">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span id="card-back-kanji" class="kanji-font text-3xl font-bold text-indigo-600">水</span>
+                                        <button type="button" onclick="event.stopPropagation(); speakJapanese(currentCard?.char)" class="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 transition" title="Dengar Pelafalan">
+                                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                    <span id="card-back-meaning" class="text-base sm:text-lg font-bold text-slate-800 text-right">Air</span>
+                                </div>
+
+                                <!-- Detail Bacaan Kanji Satuan -->
+                                <div id="detail-kanji-readings" class="grid grid-cols-2 gap-3 my-3">
+                                    <div class="bg-rose-50/70 p-3 rounded-2xl border border-rose-100">
+                                        <span class="block text-[11px] font-bold uppercase tracking-wider text-rose-600 mb-1">Onyomi (音)</span>
+                                        <p id="card-onyomi" class="kanji-font text-base font-bold text-slate-800">スイ</p>
+                                    </div>
+                                    <div class="bg-sky-50/70 p-3 rounded-2xl border border-sky-100">
+                                        <span class="block text-[11px] font-bold uppercase tracking-wider text-sky-600 mb-1">Kunyomi (訓)</span>
+                                        <p id="card-kunyomi" class="kanji-font text-base font-bold text-slate-800">みず</p>
+                                    </div>
+                                </div>
+
+                                <!-- Detail Bacaan Kotoba -->
+                                <div id="detail-kotoba-reading" class="hidden my-3 bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-100 text-center">
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-emerald-600 mb-1">Cara Baca (Hiragana)</span>
+                                    <p id="card-kotoba-kana" class="kanji-font text-2xl font-bold text-slate-800">みず</p>
+                                </div>
+
+                                <!-- Contoh Kata / Catatan -->
+                                <div class="bg-slate-50 p-3 rounded-2xl text-xs text-slate-600">
+                                    <span class="font-semibold text-slate-700 block mb-0.5">Contoh / Catatan:</span>
+                                    <p id="card-notes" class="kanji-font text-sm text-slate-700">水曜日 (すいようび) - Hari Rabu</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Tombol Evaluasi Hafalan (SRS) + Tombol Next -->
+                    <div id="srs-buttons" class="mt-5 grid grid-cols-3 gap-2.5 opacity-40 pointer-events-none transition-opacity duration-200">
+                        <button onclick="rateCard('hard')" class="py-3 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition">
+                            <span>Sulit / Lupa</span>
+                            <span class="text-[10px] font-normal opacity-75">Ulang 2 mnt</span>
+                        </button>
+                        <button onclick="rateCard('good')" class="py-3 px-3 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition">
+                            <span>Lumayan</span>
+                            <span class="text-[10px] font-normal opacity-75">6 jam lagi</span>
+                        </button>
+                        <button onclick="rateCard('easy')" class="py-3 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition">
+                            <span>Hafal!</span>
+                            <span class="text-[10px] font-normal opacity-75">Besok</span>
+                        </button>
+                    </div>
+
+                    <!-- Tombol Next / Lewati -->
+                    <div class="mt-3 flex flex-col items-center gap-1.5">
+                        <button onclick="skipNextCard()" class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+                            <span>Kartu Berikutnya (Next)</span>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span class="hidden sm:inline text-[11px] text-slate-400">Shortcut Laptop: <strong>Spasi</strong> = Balik Kartu • <strong>1 / 2 / 3</strong> = Nilai • <strong>→</strong> = Next</span>
+                    </div>
+                </div>
+
+                <!-- Tampilan Jika Kategori Kosong / Semua Selesai -->
+                <div id="empty-study-area" class="hidden max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-4">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                        <i data-lucide="folder-open" class="w-8 h-8"></i>
+                    </div>
+                    <h3 id="empty-title" class="text-lg font-bold text-slate-900">Belum Ada Materi di Kategori Ini</h3>
+                    <p id="empty-desc" class="text-sm text-slate-500">Silakan tambahkan kosakata atau unggah file PDF ke kategori ini.</p>
+                    <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+                        <button onclick="goAddToCurrentCourse()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Input / Upload Kotoba Sekarang</span>
+                        </button>
+                        <button onclick="practiceAllInCourse()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                            Latih Semua Kartu di Kategori Ini
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Daftar Kotoba Khusus Minna 1 & Minna 2 -->
+                <div id="minna-kotoba-list-area" class="hidden space-y-3">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                        <input type="text" id="minna-kotoba-search" oninput="renderMinnaKotobaList()" placeholder="Cari kosakata di kategori ini..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div id="minna-kotoba-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- ==================== AREA BUNPOU (MINNA 1 & MINNA 2) ==================== -->
+            <div id="course-bunpou-section" class="hidden space-y-5">
+                <!-- Header & Tombol Tambah / Upload Materi Bunpou -->
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+                    <div>
+                        <h3 id="bunpou-course-heading" class="font-bold text-slate-900 text-base">Daftar Pola Kalimat (Bunpou)</h3>
+                        <p class="text-xs text-slate-500">Susun rumus pembentukan kalimat, hafalkan polanya, dan latih dengan menulis kalimat sendiri.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                            <input type="file" accept=".pdf,application/pdf" onchange="handleBunpouPdfUpload(event)" class="hidden">
+                            <i data-lucide="file-up" class="w-4 h-4"></i>
+                            <span>Import PDF Bunpou</span>
+                        </label>
+                        <button onclick="toggleBunpouForm()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>+ Input Rumus Manual</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Bab & Mode Uji Hafalan Rumus -->
+                <div class="flex flex-wrap items-center justify-end gap-3 bg-white px-4 py-3 rounded-2xl border border-slate-200">
+                    <label class="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl">
+                        <input type="checkbox" id="bunpou-hide-formula-toggle" onchange="renderBunpouList()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        <span>Mode Tes Hafalan (Sembunyikan Rumus)</span>
+                    </label>
+                </div>
+
+                <!-- Form Input Materi Bunpou Baru (Dengan Chip Pembentuk Rumus 1-Klik) -->
+                <div id="bunpou-form-card" class="hidden bg-white rounded-3xl border-2 border-indigo-200 p-6 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h4 id="bunpou-form-title" class="font-bold text-slate-900 text-sm sm:text-base">Input Rumus & Pola Kalimat Baru</h4>
+                        <button type="button" onclick="toggleBunpouForm()" class="text-slate-400 hover:text-slate-700">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <form onsubmit="handleAddBunpou(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-indigo-600 mb-1">Pola Kalimat (Bunkei) *</label>
+                            <input type="text" id="bunpou-pattern" required placeholder="Contoh: ～は ～です" class="kanji-font w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-semibold">
+                        </div>
+
+                        <!-- Chip Blok Rumus Cepat -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-semibold text-rose-600">Rumus Penyusunan / Pembentukan Kalimat *</label>
+                                <button type="button" onclick="document.getElementById('bunpou-formation').value = ''" class="text-[11px] text-slate-400 hover:text-rose-600">Hapus Rumus</button>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+                                <span class="text-[10px] font-bold uppercase text-slate-400 w-full mb-0.5">Klik untuk menyisipkan blok rumus:</span>
+                                <button type="button" onclick="insertFormulaToken('Kata Benda (KB)')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KB</button>
+                                <button type="button" onclick="insertFormulaToken('Kata Kerja (KK)')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KK</button>
+                                <button type="button" onclick="insertFormulaToken('KK (bentuk-ます)')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KK-ます</button>
+                                <button type="button" onclick="insertFormulaToken('KK (bentuk-て)')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KK-て</button>
+                                <button type="button" onclick="insertFormulaToken('KK (bentuk-た)')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KK-た</button>
+                                <button type="button" onclick="insertFormulaToken('KK (bentuk-ない)')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KK-ない</button>
+                                <button type="button" onclick="insertFormulaToken('KK (kamus / Jishokei)')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KK-kamus</button>
+                                <button type="button" onclick="insertFormulaToken('KK Futsukei (Bentuk Biasa)')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 hover:border-sky-400 text-[11px] font-semibold text-sky-800">Futsukei</button>
+                                <button type="button" onclick="insertFormulaToken('KK Kanoukei (Potensial / Bisa)')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 hover:border-sky-400 text-[11px] font-semibold text-sky-800">Kanoukei</button>
+                                <button type="button" onclick="insertFormulaToken('KK Meireikei (Perintah)')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 hover:border-sky-400 text-[11px] font-semibold text-sky-800">Meireikei</button>
+                                <button type="button" onclick="insertFormulaToken('KK Kinshikei (Larangan / な)')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 hover:border-sky-400 text-[11px] font-semibold text-sky-800">Kinshikei</button>
+                                <button type="button" onclick="insertFormulaToken('KK Ikoukei (Ajakan / よう)')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 hover:border-sky-400 text-[11px] font-semibold text-sky-800">Ikoukei</button>
+                                <button type="button" onclick="insertFormulaToken('KK Joukenkei (Pengandaian / ば)')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 hover:border-sky-400 text-[11px] font-semibold text-sky-800">Joukenkei (ば)</button>
+                                <button type="button" onclick="insertFormulaToken('KK Ukemi (Pasif)')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 hover:border-sky-400 text-[11px] font-semibold text-sky-800">Ukemi (Pasif)</button>
+                                <button type="button" onclick="insertFormulaToken('KK Shieki (Kausatif)')" class="px-2 py-1 rounded-lg bg-sky-50 border border-sky-200 hover:border-sky-400 text-[11px] font-semibold text-sky-800">Shieki (Kausatif)</button>
+                                <button type="button" onclick="insertFormulaToken('KS-い')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KS-い</button>
+                                <button type="button" onclick="insertFormulaToken('KS-な')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 text-[11px] font-semibold text-slate-700">KS-な</button>
+                                <button type="button" onclick="insertFormulaToken('は')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">は</button>
+                                <button type="button" onclick="insertFormulaToken('が')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">が</button>
+                                <button type="button" onclick="insertFormulaToken('を')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">を</button>
+                                <button type="button" onclick="insertFormulaToken('に')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">に</button>
+                                <button type="button" onclick="insertFormulaToken('で')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">で</button>
+                                <button type="button" onclick="insertFormulaToken('へ')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">へ</button>
+                                <button type="button" onclick="insertFormulaToken('と')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">と</button>
+                                <button type="button" onclick="insertFormulaToken('も')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">も</button>
+                                <button type="button" onclick="insertFormulaToken('の')" class="kanji-font px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-700">の</button>
+                                <button type="button" onclick="insertFormulaToken('です')" class="kanji-font px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700">です</button>
+                                <button type="button" onclick="insertFormulaToken('ます')" class="kanji-font px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700">ます</button>
+                                <button type="button" onclick="insertFormulaToken('ください')" class="kanji-font px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700">ください</button>
+                            </div>
+                            <textarea id="bunpou-formation" required rows="2" placeholder="Hasil rumus akan muncul di sini atau ketik manual (contoh: KB 1 + は + KB 2 + です)" class="kanji-font w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-medium"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Arti / Fungsi Pola Kalimat *</label>
+                                <input type="text" id="bunpou-meaning" required placeholder="Contoh: Menyatakan identitas / predikat sopan" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-emerald-600 mb-1">Contoh Kalimat Referensi (Opsional)</label>
+                                <input type="text" id="bunpou-example" placeholder="Contoh: わたしは マイク・ミラーです。" class="kanji-font w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="toggleBunpouForm()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Simpan Materi Bunpou</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Daftar Kartu Bunpou & Latihan Ketik Kalimat -->
+                <div id="bunpou-list-container" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. VIEW: BACAAN AI (CERITA KONTEKSTUAL) ==================== -->
+        <section id="view-reading" class="hidden max-w-2xl mx-auto space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-amber-500"></i>
+                            <span>Bacaan Cerita AI</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">AI merangkai Kanji & Kotoba pilihan Anda menjadi bacaan pendek agar mudah diingat dalam konteks.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Sumber Materi</label>
+                        <select id="ai-category-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700">
+                            <option value="Kanji N5 Dasar">Kanji N5 Dasar</option>
+                            <option value="Minna 1">Minna 1</option>
+                            <option value="Minna 2">Minna 2</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Fokus Kata</label>
+                        <select id="ai-focus-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-slate-700">
+                            <option value="due">Kata yang Belum Hafal</option>
+                            <option value="random">Acak (8-10 Kata)</option>
+                            <option value="mastered">Kata yang Sudah Dipelajari</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="generateAiReading()" id="btn-generate-ai" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                    <i data-lucide="wand-2" class="w-4 h-4"></i>
+                    <span>Buat Cerita Bacaan Jepang</span>
+                </button>
+            </div>
+
+            <div id="ai-reading-result" class="hidden bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 id="ai-story-title" class="font-bold text-slate-900 text-base">Cerita Latihan</h3>
+                    <button onclick="speakJapanese(document.getElementById('ai-story-jp').textContent)" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold flex items-center gap-1.5">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        <span>Dengar Cerita</span>
+                    </button>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-4 space-y-2">
+                    <p id="ai-story-jp" class="kanji-font text-lg leading-relaxed text-slate-900 font-medium"></p>
+                    <p id="ai-story-kana" class="kanji-font text-xs leading-relaxed text-slate-500"></p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Terjemahan Indonesia</span>
+                    <p id="ai-story-id" class="text-sm text-slate-700 mt-1 leading-relaxed"></p>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kosakata yang Dipakai</span>
+                    <div id="ai-story-vocab" class="flex flex-wrap gap-1.5 mt-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. VIEW: DAFTAR SEMUA MATERI ==================== -->
+        <section id="view-list" class="hidden space-y-4">
+            <div class="flex items-center justify-between bg-white px-4 py-3 rounded-2xl border border-slate-200">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="list" class="w-4 h-4 text-indigo-600"></i>
+                    <h2 class="font-bold text-slate-900 text-sm sm:text-base">Daftar Kanji & Kotoba</h2>
+                </div>
+                <button type="button" onclick="openCourseMenu('Kanji N5 Dasar')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 transition">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Kembali ke Kanji</span>
+                </button>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                    <input type="text" id="search-input" oninput="renderList()" placeholder="Cari kanji, hiragana, atau arti..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="list-category-filter" onchange="renderList()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+                        <option value="all">Semua Kategori</option>
+                    </select>
+                    <select id="list-status-filter" onchange="renderList()" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+                        <option value="all">Semua Status</option>
+                        <option value="due">Belum Hafal</option>
+                        <option value="mastered">Sudah Hafal</option>
+                    </select>
+                    <button onclick="exportJson()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5" title="Backup Data">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Backup</span>
+                    </button>
+                    <label class="cursor-pointer px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold flex items-center gap-1.5" title="Pulihkan dari File Backup JSON">
+                        <input type="file" accept=".json,application/json" onchange="importJson(event)" class="hidden">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Restore</span>
+                    </label>
+                    <button onclick="resetToN5Default()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold" title="Pulihkan 324 N5">
+                        Pulihkan 324 N5
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+                <span>Menampilkan <strong id="filtered-count" class="text-slate-800">0</strong> materi (maks. 150 kartu pertama)</span>
+            </div>
+
+            <div id="kanji-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== 4. VIEW: TAMBAH & UPLOAD PDF ==================== -->
+        <section id="view-add" class="hidden max-w-2xl mx-auto space-y-6">
+            
+            <!-- Tombol Kembali & Pilih Tujuan Materi -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-indigo-600">1. Tujuan Materi (Kanji / Bab Minna)</label>
+                    <button type="button" onclick="openCourseMenu(activeCourseCategory)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>Kembali Belajar</span>
+                    </button>
+                </div>
+                <select id="active-target-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-800"></select>
+            </div>
+
+            <!-- Upload PDF Otomatis dengan AI -->
+            <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl p-6 text-white shadow-md space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold">Ekstraksi Cepat AI + OCR</span>
+                        <h3 class="text-lg font-bold mt-1.5">2. Import Otomatis dari File PDF</h3>
+                        <p class="text-xs text-indigo-100 mt-0.5">Unggah PDF daftar Kanji atau Kotoba (Minna 1, Minna 2, N4, dll). Mendukung PDF teks, tabel, maupun hasil scan gambar.</p>
+                    </div>
+                    <i data-lucide="file-up" class="w-8 h-8 text-indigo-200 shrink-0"></i>
+                </div>
+
+                <label class="block w-full cursor-pointer">
+                    <input type="file" id="pdf-upload-input" accept=".pdf,application/pdf" onchange="handlePdfUpload(event)" class="hidden">
+                    <div class="w-full py-3.5 px-4 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm text-center transition shadow-sm flex items-center justify-center gap-2">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>Pilih File PDF (.pdf)</span>
+                    </div>
+                </label>
+
+                <!-- Progress Bar PDF -->
+                <div id="pdf-loading" class="hidden mt-3 bg-white/15 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0"></div>
+                            <span id="pdf-status-text" class="text-xs sm:text-sm font-medium">Membaca isi PDF...</span>
+                        </div>
+                        <span id="pdf-progress-percent" class="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-lg">0%</span>
+                    </div>
+                    <div class="w-full bg-white/20 rounded-full h-2 overflow-hidden">
+                        <div id="pdf-progress-bar" class="bg-emerald-300 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Hasil Import PDF -->
+                <div id="pdf-result-banner" class="hidden mt-3 bg-emerald-500/25 border border-emerald-300/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-xs sm:text-sm">
+                        <p id="pdf-result-text" class="font-semibold text-white"></p>
+                    </div>
+                    <button type="button" id="btn-open-imported-course" class="px-4 py-2 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-xs font-bold shrink-0 transition shadow-sm">
+                        Buka Folder & Belajar →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Input Manual -->
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 mb-4">3. Atau Tambah Manual Satu per Satu</h3>
+                <form id="add-form" onsubmit="handleAddKanji(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe</label>
+                            <select id="input-type" onchange="toggleFormFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50">
+                                <option value="kotoba">Kotoba (Kosakata)</option>
+                                <option value="kanji">Kanji Satuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Karakter Jepang *</label>
+                            <input type="text" id="input-char" required placeholder="Contoh: 食べる" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Arti Indonesia *</label>
+                            <input type="text" id="input-meaning" required placeholder="Contoh: Makan" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+
+                    <div id="kanji-only-fields" class="hidden grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-rose-600 mb-1">Onyomi</label>
+                            <input type="text" id="input-onyomi" placeholder="Contoh: ショク" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-sky-600 mb-1">Kunyomi</label>
+                            <input type="text" id="input-kunyomi" placeholder="Contoh: た(べる)" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+                    </div>
+
+                    <div id="kotoba-only-fields">
+                        <label class="block text-xs font-semibold text-emerald-600 mb-1">Cara Baca (Hiragana) *</label>
+                        <input type="text" id="input-reading" placeholder="Contoh: たべる" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan / Contoh Kalimat</label>
+                        <input type="text" id="input-notes" placeholder="Contoh: ご飯を食べます" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+                        Simpan ke Daftar Hafalan
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Edit Cepat Kanji / Kotoba -->
+    <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xl max-w-lg w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-bold text-slate-900">Edit Kanji / Kotoba</h3>
+                <button type="button" onclick="closeEditModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="edit-form" onsubmit="handleSaveEdit(event)" class="space-y-4">
+                <input type="hidden" id="edit-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                        <select id="edit-category" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe</label>
+                        <select id="edit-type" onchange="toggleEditFields()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-slate-50">
+                            <option value="kanji">Kanji Satuan</option>
+                            <option value="kotoba">Kotoba</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Karakter *</label>
+                        <input type="text" id="edit-char" required class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Arti *</label>
+                        <input type="text" id="edit-meaning" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div id="edit-kanji-fields" class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-rose-600 mb-1">Onyomi</label>
+                        <input type="text" id="edit-onyomi" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-sky-600 mb-1">Kunyomi</label>
+                        <input type="text" id="edit-kunyomi" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div id="edit-kotoba-fields" class="hidden">
+                    <label class="block text-xs font-semibold text-emerald-600 mb-1">Cara Baca</label>
+                    <input type="text" id="edit-reading" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
+                    <input type="text" id="edit-notes" class="kanji-font w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Kuis Cepat Pilihan Ganda -->
+    <div id="quiz-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                    </span>
+                    <div>
+                        <h3 id="quiz-header-title" class="font-bold text-slate-900 text-base">Kuis Cepat</h3>
+                        <p id="quiz-progress-label" class="text-[11px] text-slate-500">Soal 1 dari 10</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeQuizModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="quiz-question-area" class="space-y-4">
+                <div class="bg-slate-50 rounded-2xl p-6 text-center space-y-2 border border-slate-200/70">
+                    <span id="quiz-prompt-hint" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Apa arti / bacaan kata ini?</span>
+                    <div id="quiz-char" class="kanji-font text-5xl font-bold text-slate-900 py-2">水</div>
+                    <button type="button" onclick="speakJapanese(document.getElementById('quiz-char').textContent)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 hover:text-indigo-600">
+                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Dengar
+                    </button>
+                </div>
+                <div id="quiz-options" class="grid grid-cols-1 gap-2.5"></div>
+            </div>
+
+            <div id="quiz-result-area" class="hidden text-center space-y-4 py-3">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
+                    🎉
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-slate-900">Kuis Selesai!</h4>
+                    <p id="quiz-score-text" class="text-sm text-slate-600 mt-1">Skor kamu: 8 dari 10 benar</p>
+                </div>
+                <div class="flex justify-center gap-2 pt-2">
+                    <button type="button" onclick="openQuizModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Ulangi Kuis</button>
+                    <button type="button" onclick="closeQuizModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        const apiKey = "";
+        const KANJI_READINGS_DICT = {
+            '人': { on: 'ジン、ニン', kun: 'ひと' },
+            '国': { on: 'コク', kun: 'くに' },
+            '父': { on: 'フ', kun: 'ちち' },
+            '母': { on: 'ボ', kun: 'はは' },
+            '山': { on: 'サン', kun: 'やま' },
+            '本': { on: 'ホン', kun: 'もと' },
+            '何': { on: 'カ', kun: 'なに、なん' },
+            '前': { on: 'ゼン', kun: 'まえ' },
+            '今': { on: 'コン、キン', kun: 'いま' },
+            '円': { on: 'エン', kun: 'まる(い)' },
+            '中': { on: 'チュウ', kun: 'なか' },
+            '外': { on: 'ガイ、ゲ', kun: 'そと、ほか' },
+            '駅': { on: 'エキ', kun: '-' },
+            '口': { on: 'コウ、ク', kun: 'くち' },
+            '東': { on: 'トウ', kun: 'ひがし' },
+            '西': { on: 'セイ、サイ', kun: 'にし' },
+            '南': { on: 'ナン', kun: 'みなみ' },
+            '北': { on: 'ホク', kun: 'きた' },
+            '上': { on: 'ジョウ', kun: 'うえ、あ(げる)' },
+            '下': { on: 'カ、ゲ', kun: 'した、さ(げる)' },
+            '左': { on: 'サ', kun: 'ひだり' },
+            '右': { on: 'ウ、ユウ', kun: 'みぎ' },
+            '話': { on: 'ワ', kun: 'はなし、はな(す)' },
+            '車': { on: 'シャ', kun: 'くるま' },
+            '花': { on: 'カ', kun: 'はな' },
+            '耳': { on: 'ジ', kun: 'みみ' },
+            '手': { on: 'シュ', kun: 'て' },
+            '足': { on: 'ソク', kun: 'あし、た(りる)' },
+            '目': { on: 'モク、ボク', kun: 'め' },
+            '力': { on: 'リョク、リキ', kun: 'ちから' },
+            '川': { on: 'セン', kun: 'かわ' },
+            '牛': { on: 'ギュウ', kun: 'うし' },
+            '魚': { on: 'ギョ', kun: 'さかな' },
+            '店': { on: 'テン', kun: 'みせ' },
+            '道': { on: 'ドウ', kun: 'みち' },
+            '門': { on: 'モン', kun: 'かど' },
+            '雨': { on: 'ウ', kun: 'あめ' },
+            '空': { on: 'クウ', kun: 'そら、あ(く)' },
+            '白': { on: 'ハク、ビャク', kun: 'しろ、しろ(い)' },
+            '一': { on: 'イチ、イツ', kun: 'ひと(つ)' },
+            '二': { on: 'ニ', kun: 'ふた(つ)' },
+            '三': { on: 'サン', kun: 'みっ(つ)' },
+            '四': { on: 'シ', kun: 'よん、よっ(つ)' },
+            '五': { on: 'ゴ', kun: 'いつ(つ)' },
+            '六': { on: 'ロク', kun: 'むっ(つ)' },
+            '七': { on: 'シチ', kun: 'なな(つ)' },
+            '八': { on: 'ハチ', kun: 'やっ(つ)' },
+            '九': { on: 'キュウ、ク', kun: 'ここの(つ)' },
+            '十': { on: 'ジュウ', kun: 'とお' },
+            '百': { on: 'ヒャク', kun: '-' },
+            '千': { on: 'セン', kun: 'ち' },
+            '月': { on: 'ゲツ、ガツ', kun: 'つき' },
+            '火': { on: 'カ', kun: 'ひ' },
+            '水': { on: 'スイ', kun: 'みず' },
+            '木': { on: 'ボク、モク', kun: 'き' },
+            '金': { on: 'キン、コン', kun: 'かね' },
+            '土': { on: 'ド、ト', kun: 'つち' },
+            '日': { on: 'ニチ、ジツ', kun: 'ひ、か' }
+        };
+
+        const RAW_N5_CSV = `1|先生|せんせい|guru
+2|先月|せんげつ|bulan lalu
+3|お先に~|(お)さき(に)~|lebih dulu, sebelumnya
+4|生徒|せいと|murid
+5|生活|せいかつ|kehidupan, keseharian
+6|たん生日|(たん)じょうび|ulang tahun
+7|学生|がくせい|siswa, murid
+8|学校|がっこう|sekolah
+9|日本人|にほんじん|orang jepang
+10|外国人|がいこくじん|orang asing
+11|~人|~じん|orang (kewarganegaraan, asal)
+12|一人|ひとり、ふたり･･･|orang (hitungan untuk orang)
+13|人|ひと|orang
+14|大人|おとな|orang dewasa
+15|外国|がいこく|luar negeri
+16|国|くに|negara
+17|男の人|おとこ(の)ひと|laki-laki
+18|男の子|おとこ(の)こ|anak laki-laki
+19|女の人|おんな(の)ひと|perempuan
+20|女の子|おんな(の)こ|anak perempuan
+21|かの女|(かの)じょ|dia (perempuan), pacar
+22|子ども|こ(ども)|anak
+23|友だち|とも(だち)|teman
+24|父|ちち|ayah (saya)
+25|お父さん|(お)とう(さん)|ayah (orang lain)
+26|母|はは|ibu (saya)
+27|お母さん|(お)かあ(さん)|ibu (orang lain)
+28|有名な|ゆうめい(な)|terkenal
+29|名前|なまえ|nama
+30|田中さん|たなか(さん)|Sdr. Tanaka
+31|山田さん|やまだ(さん)|Sdr. Yamada
+32|ふじ山|(ふじ)さん|Gunung Fuji
+33|山|やま|gunung
+34|日本語|にほんご|bahasa jepang
+35|えい語|(えい)ご|bahasa inggris
+36|本|ほん|buku
+37|日本|にほん|jepang
+38|~本|~ほん|batang/buah (hitungan benda panjang)
+39|何時|なんじ|jam berapa
+40|何時間|なんじかん|berapa jam
+41|何|なに|apa
+42|何語|なにご|bahasa apa
+43|九時|くじ|jam 9
+44|四時間|よじかん|(selama) 4 jam
+45|時計|とけい|jam
+46|五分|ごふん|5 menit
+47|三十分|さんじゅっぷん|30 menit
+48|半分|はんぶん|setengah
+49|時間|じかん|waktu
+50|一週間|いっしゅうかん|(selama) 1 minggu
+51|AとBの間|(AとBの)あいだ|di antara A dan B
+52|この間|(この)あいだ|tempo hari
+53|間に合う|ま(に)あ(う)|tepat waktu, sempat
+54|七時半|しちじはん|jam 7:30
+55|一時間半|いちじかんはん|1 jam setengah
+56|午後|ごご|siang, sore (PM)
+57|午前|ごぜん|pagi (AM)
+58|前|まえ|depan
+59|名前|なまえ|nama
+60|後で|あと(で)|nanti
+61|後ろ|うし(ろ)|belakang
+62|今月|こんげつ|bulan ini
+63|今週|こんしゅう|minggu ini
+64|今|いま|sekarang, saat ini
+65|今日|きょう|hari ini
+66|今年|ことし|tahun ini
+67|今朝|けさ|tadi pagi
+68|先週|せんしゅう|minggu lalu
+69|来週|らいしゅう|minggu depan
+70|一年|いちねん|1 tahun
+71|去年|きょねん|tahun lalu
+72|来年|らいねん|tahun depan
+73|半年|はんとし|setengah tahun
+74|毎年|まいねん/とし|setiap tahun
+75|毎日|まいにち|setiap hari
+76|毎月|まいげつ/つき|setiap bulan
+77|少し|すこ(し)|sedikit (jumlah, waktu)
+78|少ない|すく(ない)|sedikit (jumlah), langka, jarang
+79|多い|おお(い)|banyak (jumlah)
+80|小学校|しょうがっこう|sekolah dasar (SD)
+81|小さい|ちい(さい)|kecil (ukuran)
+82|大学|だいがく|universitas
+83|大変な|たいへん(な)|berat, repot, sulit
+84|大切な|たいせつ(な)|penting
+85|大きい|おお(きい)|besar (ukuran)
+86|安全な|あんぜん(な)|aman, selamat
+87|安心する|あんしん(する)|tenang, lega
+88|安い|やす(い)|murah
+89|高校|こうこう|sekolah menengah atas (SMA)
+90|高い|たか(い)|tinggi, mahal
+91|新聞|しんぶん|koran
+92|新しい|あたら(しい)|baru
+93|古い|ふる(い)|lama, tua, kuno
+94|早い|はや(い)|cepat
+95|社長|しゃちょう|direktur
+96|長い|なが(い)|panjang (ukuran, jarak, waktu)
+97|円|えん|yen
+98|学校|がっこう|sekolah
+99|校長|こうちょう|kepala sekolah
+100|会社|かいしゃ|perusahaan
+101|社員|しゃいん|karyawan perusahaan
+102|中学校|ちゅうがっこう|sekolah menengah pertama (SMP)
+103|一日中|いちにちじゅう|dalam satu hari, seharian
+104|中|なか|(di) dalam
+105|外|そと|(di) luar
+106|聞く|き(く)|mendengar
+107|聞こえる|き(こえる)|terdengar
+108|駅|えき|stasiun
+109|口|くち|mulut
+110|出る|で(る)|keluar
+111|出かける|で(かける)|pergi keluar
+112|出す|だ(す)|mengeluarkan
+113|入る|はい(る)|masuk
+114|入り口|いりぐち|pintu masuk
+115|出口|でぐち|pintu keluar
+116|入れる|い(れる)|memasukkan
+117|東京|とうきょう|Tokyo
+118|東|ひがし|timur
+119|東口|ひがしぐち|pintu timur
+120|西洋|せいよう|(negara) barat
+121|西|にし|barat
+122|西口|にしぐち|pintu barat
+123|南|みなみ|selatan
+124|南口|みなみぐち|pintu selatan
+125|北海道|ほっかいどう|Hokkaido
+126|北|きた|utara
+127|北口|きたぐち|pintu utara
+128|上手な|じょうず(な)|pandai, pintar
+129|上|うえ|atas
+130|上着|うわぎ|mantel, jaket, pakaian
+131|地下鉄|ちかてつ|kereta bawah tanah
+132|下|した|bawah
+133|下手な|へた(な)|tidak pandai, payah
+134|左|ひだり|kiri
+135|右|みぎ|kanan
+136|外国|がいこく|luar negeri
+137|外国人|がいこくじん|orang asing
+138|外|そと|luar
+139|休む|やす(む)|beristirahat, berlibur
+140|休み|やす(み)|istirahat, libur
+141|昼休み|ひるやす(み)|istirahat siang
+142|見学|けんがく|peninjauan
+143|見物|けんぶつ|melihat-lihat
+144|見る|み(る)|melihat
+145|見える|み(える)|terlihat
+146|見せる|み(せる)|memperlihatkan
+147|言う|い(う)|mengatakan
+148|言葉|ことば|bahasa, kata
+149|銀行|ぎんこう|bank
+150|旅行|りょこう|wisata
+151|行く|い(く)|pergi
+152|辞書|じしょ|kamus
+153|書く|か(く)|menulis
+154|読む|よ(む)|membaca
+155|買う|か(う)|membeli
+156|買いもの|か(いもの)|belanjaan
+157|来月|らいげつ|bulan depan
+158|来週|らいしゅう|minggu depan
+159|来る|く(る)|datang
+160|来ない|こ(ない)|tidak datang
+161|来た|き(た)|sudah datang
+162|立つ|た(つ)|berdiri
+163|食事|しょくじ|makan
+164|食堂|しょくどう|kantin
+165|食料品|しょくりょうひん|bahan makanan
+166|食べる|た(べる)|makan
+167|食べもの|た(べもの)|makanan
+168|飲む|の(む)|minum
+169|飲みもの|の(みもの)|minuman
+170|会社|かいしゃ|perusahaan
+171|会話|かいわ|percakapan
+172|会う|あ(う)|bertemu
+173|電車|でんしゃ|kereta
+174|電気|でんき|listrik
+175|電話|でんわ|telepon
+176|話す|はな(す)|berbicara
+177|話|はなし|cerita, pembicaraan
+178|自動車|じどうしゃ|mobil
+179|自転車|じてんしゃ|sepeda
+180|車|くるま|mobil, kendaraan
+181|花びん|か(びん)|vas bunga
+182|花|はな|bunga
+183|花見|はなみ|melihat bunga
+184|花火|はなび|kembang api
+185|天気|てんき|cuaca
+186|電気|でんき|listrik
+187|病気|びょうき|sakit, penyakit
+188|元気|げんき|sehat
+189|耳|みみ|telinga
+190|手|て|tangan
+191|お手洗い|(お)てあら(い)|toilet, kamar mandi
+192|上手な|じょうず(な)|pandai, pintar
+193|下手な|へた(な)|tidak pandai, payah
+194|足|あし|kaki
+195|足りる|た(りる)|cukup
+196|足す|た(す)|menambahkan (angka, sesuatu)
+197|目|め|mata
+198|一つ目|ひと(つ)め|yang pertama
+199|力|ちから|tenaga
+200|力持ち|ちからも(ち)|kuat (orang kuat)
+201|川|かわ|sungai
+202|牛肉|ぎゅうにく|daging sapi
+203|牛乳|ぎゅうにゅう|susu sapi
+204|牛|うし|sapi
+205|魚|さかな|ikan
+206|魚屋|さかなや|toko ikan
+207|喫茶店|きっさてん|kedai kopi
+208|店|みせ|toko
+209|道|みち|jalan
+210|門|もん|gerbang
+211|専門|せんもん|keahlian
+212|雨|あめ|hujan
+213|空気|くうき|udara
+214|空港|くうこう|bandara
+215|空|そら|langit
+216|白|しろ|putih
+217|白い|しろ(い)|putih
+218|一|いち|1
+219|二|に|2
+220|三|さん|3
+221|四|し/よん|4
+222|五|ご|5
+223|六|ろく|6
+224|七|しち/なな|7
+225|八|はち|8
+226|九|きゅう/く|9
+227|十|じゅう|10
+228|一つ|ひと(つ)|1 buah
+229|二つ|ふた(つ)|2 buah
+230|三つ|みっ(つ)|3 buah
+231|四つ|よっ(つ)|4 buah
+232|五つ|いつ(つ)|5 buah
+233|六つ|むっ(つ)|6 buah
+234|七つ|なな(つ)|7 buah
+235|八つ|やっ(つ)|8 buah
+236|九つ|ここの(つ)|9 buah
+237|十|とお|10 buah
+238|百|ひゃく|100
+239|二百|にひゃく|200
+240|三百|さんびゃく|300
+241|四百|よんひゃく|400
+242|五百|ごひゃく|500
+243|六百|ろっぴゃく|600
+244|七百|ななひゃく|700
+245|八百|はっぴゃく|800
+246|九百|きゅうひゃく|900
+247|千|せん|1.000
+248|二千|にせん|2.000
+249|三千|さんぜん|3.000
+250|四千|よんせん|4.000
+251|五千|ごせん|5.000
+252|六千|ろくせん|6.000
+253|七千|ななせん|7.000
+254|八千|はっせん|8.000
+255|九千|きゅうせん|9.000
+256|一万|いちまん|10.000
+257|二万|にまん|20.000
+258|三万|さんまん|30.000
+259|四万|よんまん|40.000
+260|五万|ごまん|50.000
+261|六万|ろくまん|60.000
+262|七万|ななまん|70.000
+263|八万|はちまん|80.000
+264|九万|きゅうまん|90.000
+265|十万|じゅうまん|100.000
+266|百万|ひゃくまん|1.000.000
+267|一千万|いっせんまん|10.000.000
+268|一月|いちがつ|Januari
+269|二月|にがつ|Februari
+270|三月|さんがつ|Maret
+271|四月|しがつ|April
+272|五月|ごがつ|Mei
+273|六月|ろくがつ|Juni
+274|七月|しちがつ|Juli
+275|八月|はちがつ|Agustus
+276|九月|くがつ|September
+277|十月|じゅうがつ|Oktober
+278|十一月|じゅういちがつ|November
+279|十二月|じゅうにがつ|Desember
+280|1日|ついたち|tanggal 1
+281|2日|ふつか|tanggal 2
+282|3日|みっか|tanggal 3
+283|4日|よっか|tanggal 4
+284|5日|いつか|tanggal 5
+285|6日|むいか|tanggal 6
+286|7日|なのか|tanggal 7
+287|8日|ようか|tanggal 8
+288|9日|ここのか|tanggal 9
+289|10日|とおか|tanggal 10
+290|11日|じゅういちにち|tanggal 11
+291|12日|じゅうににち|tanggal 12
+292|13日|じゅうさんにち|tanggal 13
+293|14日|じゅうよっか|tanggal 14
+294|15日|じゅうごにち|tanggal 15
+295|16日|じゅうろくにち|tanggal 16
+296|17日|じゅうしちにち|tanggal 17
+297|18日|じゅうはちにち|tanggal 18
+298|19日|じゅうくにち|tanggal 19
+299|20日|はつか|tanggal 20
+300|21日|じゅういちにち|tanggal 21
+301|22日|にじゅうににち|tanggal 22
+302|23日|にじゅうさんにち|tanggal 23
+303|24日|にじゅうよっか|tanggal 24
+304|25日|にじゅうごにち|tanggal 25
+305|26日|にじゅうろくにち|tanggal 26
+306|27日|にじゅうしちにち|tanggal 27
+307|28日|にじゅうはちにち|tanggal 28
+308|29日|にじゅうくにち|tanggal 29
+309|30日|さんじゅうにち|tanggal 30
+310|31日|さんじゅういちにち|tanggal 31
+311|月よう日|げつ(よう)び|hari senin
+312|火よう日|か(よう)び|hari selasa
+313|水よう日|すい(よう)び|hari rabu
+314|木よう日|もく(よう)び|hari kamis
+315|金よう日|きん(よう)び|hari jumat
+316|土よう日|ど(よう)び|hari sabtu
+317|日よう日|にち(よう)び|hari minggu
+318|月|つき|bulan
+319|火|ひ|api
+320|水|みず|air
+321|木|き|pohon
+322|金|キン/かね|emas
+323|土|つち|tanah
+324|日|ひ|hari, matahari`;
+
+        function buildDefaultN5List() {
+            const seenSingle = new Set();
+            return RAW_N5_CSV.trim().split('\n').map(line => {
+                const [no, char, reading, meaning] = line.split('|');
+                const isSingleKanji = char.length === 1 && /[\u4e00-\u9faf]/.test(char) && !seenSingle.has(char);
+                if (isSingleKanji) seenSingle.add(char);
+                const dict = KANJI_READINGS_DICT[char];
+                return {
+                    id: `n5-${no}`,
+                    category: 'Kanji N5 Dasar',
+                    type: isSingleKanji ? 'kanji' : 'kotoba',
+                    char: char.trim(),
+                    reading: reading.trim(),
+                    onyomi: isSingleKanji && dict ? dict.on : '-',
+                    kunyomi: isSingleKanji && dict ? dict.kun : reading.trim(),
+                    meaning: meaning.trim(),
+                    notes: `Materi Kanji N5 No. ${no}`,
+                    level: 0,
+                    nextReview: 0
+                };
+            });
+        }
+
+        let kanjiList = [];
+        let bunpouList = [];
+        let babTitles = {};
+        let customCategories = [];
+        let activeCourseCategory = 'Kanji N5 Dasar';
+        let activeMinnaSeries = 'Minna 1';
+        let activeMinnaBab = 1;
+        let currentStudyMode = 'all';
+        let currentMinnaSubTab = 'kotoba';
+        let currentMinnaKotobaView = 'flashcard';
+        let currentCard = null;
+        let isFlipped = false;
+        let dailyStats = { date: new Date().toDateString(), count: 0 };
+        let quizState = { questions: [], index: 0, score: 0, locked: false };
+
+        function incrementDailyProgress() {
+            const today = new Date().toDateString();
+            if (dailyStats.date !== today) {
+                dailyStats = { date: today, count: 0 };
+            }
+            dailyStats.count += 1;
+            try {
+                localStorage.setItem('kanjimaster_daily_v1', JSON.stringify(dailyStats));
+            } catch (e) {}
+            updateDailyBadge();
+        }
+
+        function updateDailyBadge() {
+            const today = new Date().toDateString();
+            if (dailyStats.date !== today) {
+                dailyStats = { date: today, count: 0 };
+            }
+            const el = document.getElementById('daily-progress-text');
+            if (el) el.textContent = `${dailyStats.count}/30 Hari Ini`;
+        }
+
+        function getBabCategoryKey(series, babNum) {
+            return `${series} - Bab ${babNum}`;
+        }
+
+        function getAllSelectableCategories() {
+            const list = ['Kanji N5 Dasar'];
+            for (let i = 1; i <= 25; i++) list.push(`Minna 1 - Bab ${i}`);
+            for (let i = 26; i <= 50; i++) list.push(`Minna 2 - Bab ${i}`);
+            return list;
+        }
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('kanjimaster_data_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        kanjiList = parsed;
+                    } else {
+                        kanjiList = buildDefaultN5List();
+                    }
+                } else {
+                    kanjiList = buildDefaultN5List();
+                }
+
+                const savedBunpou = localStorage.getItem('kanjimaster_bunpou_v1');
+                if (savedBunpou) {
+                    bunpouList = JSON.parse(savedBunpou);
+                }
+
+                const savedTitles = localStorage.getItem('kanjimaster_bab_titles_v1');
+                if (savedTitles) {
+                    babTitles = JSON.parse(savedTitles);
+                }
+
+                const savedDaily = localStorage.getItem('kanjimaster_daily_v1');
+                if (savedDaily) {
+                    const parsedDaily = JSON.parse(savedDaily);
+                    if (parsedDaily.date === new Date().toDateString()) {
+                        dailyStats = parsedDaily;
+                    }
+                }
+                updateDailyBadge();
+
+                customCategories = getAllSelectableCategories();
+                syncCategoryDropdowns();
+                updateStats();
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+                kanjiList = buildDefaultN5List();
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('kanjimaster_data_v1', JSON.stringify(kanjiList));
+                localStorage.setItem('kanjimaster_bunpou_v1', JSON.stringify(bunpouList));
+                localStorage.setItem('kanjimaster_bab_titles_v1', JSON.stringify(babTitles));
+            } catch (e) {
+                console.error('Gagal menyimpan data:', e);
+            }
+        }
+
+        function rateCard(rating) {
+            if (!currentCard) return;
+            const item = kanjiList.find(k => k.id === currentCard.id);
+            if (item) {
+                const now = Date.now();
+                if (rating === 'hard') {
+                    item.level = 0;
+                    item.nextReview = now + 2 * 60 * 1000;
+                } else if (rating === 'good') {
+                    item.level = (item.level || 0) + 1;
+                    item.nextReview = now + 6 * 60 * 60 * 1000;
+                } else {
+                    item.level = Math.max(2, (item.level || 0) + 2);
+                    item.nextReview = now + 24 * 60 * 60 * 1000;
+                }
+                incrementDailyProgress();
+                saveData();
+            }
+            loadNextCard();
+        }
+
+        function skipNextCard() {
+            loadNextCard();
+        }
+
+        function flipCard() {
+            if (!currentCard) return;
+            isFlipped = !isFlipped;
+            const inner = document.getElementById('flashcard-inner');
+            const srs = document.getElementById('srs-buttons');
+            if (isFlipped) {
+                inner.classList.add('flipped');
+                srs.classList.remove('opacity-40', 'pointer-events-none');
+            } else {
+                inner.classList.remove('flipped');
+            }
+        }
+
+        function getCourseItems() {
+            return kanjiList.filter(item => {
+                const cat = item.category || 'Kanji N5 Dasar';
+                if (cat !== activeCourseCategory) return false;
+                if (activeCourseCategory === 'Kanji N5 Dasar' && currentStudyMode !== 'all') {
+                    return item.type === currentStudyMode;
+                }
+                return true;
+            });
+        }
+
+        function updateStats() {
+            const totalBadge = document.getElementById('total-badge');
+            if (totalBadge) totalBadge.textContent = `${kanjiList.length} Item`;
+
+            const items = getCourseItems();
+            const now = Date.now();
+            const dueCount = items.filter(k => !k.nextReview || k.nextReview <= now).length;
+            const masteredCount = items.filter(k => (k.level || 0) >= 2).length;
+
+            const countEl = document.getElementById('course-item-count');
+            if (countEl) countEl.textContent = `${items.length} item`;
+
+            const statDue = document.getElementById('stat-due');
+            const statMastered = document.getElementById('stat-mastered');
+            const statTotal = document.getElementById('stat-total');
+            if (statDue) statDue.textContent = dueCount;
+            if (statMastered) statMastered.textContent = masteredCount;
+            if (statTotal) statTotal.textContent = items.length;
+        }
+
+        function loadNextCard() {
+            updateStats();
+            const items = getCourseItems();
+            const statsBar = document.getElementById('study-stats-bar');
+            const cardArea = document.getElementById('study-card-area');
+            const emptyArea = document.getElementById('empty-study-area');
+
+            if (items.length === 0) {
+                if (statsBar) statsBar.classList.add('hidden');
+                if (cardArea) cardArea.classList.add('hidden');
+                if (emptyArea) emptyArea.classList.remove('hidden');
+                document.getElementById('empty-title').textContent = 'Belum Ada Materi di Kategori Ini';
+                document.getElementById('empty-desc').textContent = 'Silakan tambahkan kosakata atau unggah file PDF ke kategori ini.';
+                currentCard = null;
+                return;
+            }
+
+            if (statsBar) statsBar.classList.remove('hidden');
+            const now = Date.now();
+            const dueItems = items.filter(k => !k.nextReview || k.nextReview <= now);
+            const pool = dueItems.length > 0 ? dueItems : items;
+
+            let next = pool[Math.floor(Math.random() * pool.length)];
+            if (pool.length > 1 && currentCard && next.id === currentCard.id) {
+                next = pool.find(k => k.id !== currentCard.id) || next;
+            }
+
+            currentCard = next;
+            isFlipped = false;
+
+            if (cardArea) cardArea.classList.remove('hidden');
+            if (emptyArea) emptyArea.classList.add('hidden');
+
+            document.getElementById('flashcard-inner').classList.remove('flipped');
+            document.getElementById('srs-buttons').classList.add('opacity-40', 'pointer-events-none');
+
+            document.getElementById('card-badge').textContent = currentCard.type === 'kanji' ? 'Kanji Satuan' : 'Kotoba';
+            document.getElementById('card-level').textContent = `Level ${currentCard.level || 0}`;
+            const frontEl = document.getElementById('card-front-text');
+            frontEl.textContent = currentCard.char;
+            frontEl.className = `kanji-font font-bold text-slate-800 select-none text-center ${currentCard.char.length > 4 ? 'text-4xl sm:text-5xl' : 'text-7xl sm:text-8xl'}`;
+
+            document.getElementById('card-back-kanji').textContent = currentCard.char;
+            document.getElementById('card-back-meaning').textContent = currentCard.meaning;
+
+            if (currentCard.type === 'kanji') {
+                document.getElementById('detail-kanji-readings').classList.remove('hidden');
+                document.getElementById('detail-kotoba-reading').classList.add('hidden');
+                document.getElementById('card-onyomi').textContent = currentCard.onyomi || '-';
+                document.getElementById('card-kunyomi').textContent = currentCard.kunyomi || '-';
+            } else {
+                document.getElementById('detail-kanji-readings').classList.add('hidden');
+                document.getElementById('detail-kotoba-reading').classList.remove('hidden');
+                document.getElementById('card-kotoba-kana').textContent = currentCard.reading || '-';
+            }
+
+            document.getElementById('card-notes').textContent = currentCard.notes || '-';
+        }
+
+        function practiceAllInCourse() {
+            const items = getCourseItems();
+            if (items.length === 0) {
+                showToast('Kategori ini masih kosong.');
+                return;
+            }
+            items.forEach(item => { item.nextReview = 0; });
+            saveData();
+            loadNextCard();
+        }
+
+        function setNavActive(activeId) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm', 'font-semibold');
+                btn.classList.add('text-slate-600', 'font-medium');
+            });
+            const activeBtn = document.getElementById(activeId);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-white', 'text-indigo-600', 'shadow-sm', 'font-semibold');
+                activeBtn.classList.remove('text-slate-600', 'font-medium');
+            }
+        }
+
+        function switchTab(tabName) {
+            ['view-study', 'view-reading', 'view-list', 'view-add'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+
+            if (tabName === 'reading') {
+                setNavActive('tab-reading');
+                document.getElementById('view-reading').classList.remove('hidden');
+            } else if (tabName === 'list') {
+                setNavActive('tab-kanji');
+                document.getElementById('view-list').classList.remove('hidden');
+                const listFilter = document.getElementById('list-category-filter');
+                if (listFilter && activeCourseCategory === 'Kanji N5 Dasar') {
+                    listFilter.value = 'Kanji N5 Dasar';
+                }
+                renderList();
+            } else if (tabName === 'add') {
+                document.getElementById('view-add').classList.remove('hidden');
+                const targetSel = document.getElementById('active-target-category');
+                if (targetSel) targetSel.value = activeCourseCategory;
+            }
+            lucide.createIcons();
+        }
+
+        function setStudyMode(mode) {
+            currentStudyMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`mode-${mode}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-600');
+            }
+            loadNextCard();
+        }
+
+        function openCourseMenu(categoryName) {
+            ['view-study', 'view-reading', 'view-list', 'view-add'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            document.getElementById('view-study').classList.remove('hidden');
+
+            const kanjiBar = document.getElementById('kanji-submode-bar');
+            const minnaBar = document.getElementById('minna-submode-bar');
+            const minnaBabOverview = document.getElementById('minna-bab-overview');
+            const kotobaSection = document.getElementById('course-kotoba-section');
+            const bunpouSection = document.getElementById('course-bunpou-section');
+
+            if (categoryName === 'Minna 1' || categoryName === 'Minna 2') {
+                activeMinnaSeries = categoryName;
+                setNavActive(categoryName === 'Minna 1' ? 'tab-minna1' : 'tab-minna2');
+                kanjiBar.classList.add('hidden');
+                minnaBar.classList.add('hidden');
+                kotobaSection.classList.add('hidden');
+                bunpouSection.classList.add('hidden');
+                minnaBabOverview.classList.remove('hidden');
+
+                document.getElementById('active-course-title').textContent = `${categoryName} (${categoryName === 'Minna 1' ? 'Bab 1 - 25' : 'Bab 26 - 50'})`;
+                document.getElementById('active-course-subtitle').textContent = 'Pilih bab untuk membuka Kotoba & Bunpou';
+                document.getElementById('course-item-count').textContent = '25 Bab';
+                renderMinnaBabGrid();
+            } else if (categoryName.startsWith('Minna 1 - Bab ') || categoryName.startsWith('Minna 2 - Bab ')) {
+                const parts = categoryName.split(' - Bab ');
+                openMinnaBab(parts[0], parseInt(parts[1], 10));
+            } else {
+                activeCourseCategory = 'Kanji N5 Dasar';
+                setNavActive('tab-kanji');
+                kanjiBar.classList.remove('hidden');
+                minnaBar.classList.add('hidden');
+                minnaBabOverview.classList.add('hidden');
+                bunpouSection.classList.add('hidden');
+                kotobaSection.classList.remove('hidden');
+
+                const minnaSwitcher = document.getElementById('minna-kotoba-switcher');
+                if (minnaSwitcher) minnaSwitcher.classList.add('hidden');
+                document.getElementById('minna-kotoba-list-area').classList.add('hidden');
+
+                document.getElementById('active-course-title').textContent = 'Menu Kanji (N5)';
+                document.getElementById('active-course-subtitle').textContent = 'Latih Kanji Satuan (Onyomi & Kunyomi) atau Kotoba N5';
+                loadNextCard();
+            }
+            lucide.createIcons();
+        }
+
+        function renderMinnaBabGrid() {
+            const startBab = activeMinnaSeries === 'Minna 1' ? 1 : 26;
+            const endBab = activeMinnaSeries === 'Minna 1' ? 25 : 50;
+            document.getElementById('minna-bab-list-heading').textContent = `Daftar Bab ${activeMinnaSeries} (Bab ${startBab} - ${endBab})`;
+
+            const grid = document.getElementById('minna-bab-grid');
+            let html = '';
+            for (let b = startBab; b <= endBab; b++) {
+                const catKey = getBabCategoryKey(activeMinnaSeries, b);
+                const kCount = kanjiList.filter(k => k.category === catKey).length;
+                const bCount = bunpouList.filter(bp => bp.category === catKey).length;
+                const customTitle = babTitles[catKey] || 'Klik pensil untuk tambah judul pembahasan';
+
+                html += `
+                    <div onclick="openMinnaBab('${activeMinnaSeries}', ${b})" class="bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 p-4 shadow-xs hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Bab ${b}</span>
+                                <h4 class="font-bold text-slate-900 text-sm mt-2 line-clamp-2">${customTitle}</h4>
+                            </div>
+                            <button type="button" onclick="event.stopPropagation(); editBabTitle('${catKey}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit Judul Pembahasan">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-slate-100 text-[11px] font-semibold">
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">${kCount} Kotoba</span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">${bCount} Bunpou</span>
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function editBabTitle(catKey) {
+            const current = babTitles[catKey] || '';
+            const nextTitle = prompt(`Masukkan judul pembahasan untuk ${catKey}:`, current);
+            if (nextTitle !== null) {
+                babTitles[catKey] = nextTitle.trim();
+                saveData();
+                renderMinnaBabGrid();
+                showToast('Judul pembahasan bab diperbarui!');
+            }
+        }
+
+        function backToMinnaBabList() {
+            openCourseMenu(activeMinnaSeries);
+        }
+
+        function openMinnaBab(series, babNum) {
+            activeMinnaSeries = series;
+            activeMinnaBab = babNum;
+            activeCourseCategory = getBabCategoryKey(series, babNum);
+
+            setNavActive(series === 'Minna 1' ? 'tab-minna1' : 'tab-minna2');
+            document.getElementById('kanji-submode-bar').classList.add('hidden');
+            document.getElementById('minna-bab-overview').classList.add('hidden');
+            document.getElementById('minna-submode-bar').classList.remove('hidden');
+
+            const titleSuffix = babTitles[activeCourseCategory] ? ` — ${babTitles[activeCourseCategory]}` : '';
+            document.getElementById('active-course-title').textContent = `${activeCourseCategory}${titleSuffix}`;
+            document.getElementById('active-course-subtitle').textContent = 'Kelola hafalan Kotoba dan rumus Bunpou bab ini';
+            document.getElementById('btn-add-course-label').textContent = `Upload / Input Kotoba Bab ${babNum}`;
+            document.getElementById('bunpou-course-heading').textContent = `Pola Kalimat (Bunpou) — ${activeCourseCategory}`;
+
+            const minnaSwitcher = document.getElementById('minna-kotoba-switcher');
+            if (minnaSwitcher) minnaSwitcher.classList.remove('hidden');
+
+            setMinnaSubTab('kotoba');
+            lucide.createIcons();
+        }
+
+        function setMinnaSubTab(subTab) {
+            currentMinnaSubTab = subTab;
+            const tabKotoba = document.getElementById('minna-tab-kotoba');
+            const tabBunpou = document.getElementById('minna-tab-bunpou');
+            const kotobaSection = document.getElementById('course-kotoba-section');
+            const bunpouSection = document.getElementById('course-bunpou-section');
+
+            if (subTab === 'kotoba') {
+                tabKotoba.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                tabKotoba.classList.remove('text-slate-600');
+                tabBunpou.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                tabBunpou.classList.add('text-slate-600');
+
+                bunpouSection.classList.add('hidden');
+                kotobaSection.classList.remove('hidden');
+                setMinnaKotobaView(currentMinnaKotobaView);
+            } else {
+                tabBunpou.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                tabBunpou.classList.remove('text-slate-600');
+                tabKotoba.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                tabKotoba.classList.add('text-slate-600');
+
+                kotobaSection.classList.add('hidden');
+                bunpouSection.classList.remove('hidden');
+                renderBunpouList();
+            }
+            lucide.createIcons();
+        }
+
+        function setMinnaKotobaView(viewMode) {
+            currentMinnaKotobaView = viewMode;
+            const btnFlash = document.getElementById('btn-minna-view-flashcard');
+            const btnList = document.getElementById('btn-minna-view-list');
+            const listArea = document.getElementById('minna-kotoba-list-area');
+            const cardArea = document.getElementById('study-card-area');
+            const emptyArea = document.getElementById('empty-study-area');
+
+            if (viewMode === 'flashcard') {
+                if (btnFlash) {
+                    btnFlash.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
+                    btnFlash.classList.remove('text-slate-600');
+                }
+                if (btnList) {
+                    btnList.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
+                    btnList.classList.add('text-slate-600');
+                }
+                listArea.classList.add('hidden');
+                loadNextCard();
+            } else {
+                if (btnList) {
+                    btnList.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
+                    btnList.classList.remove('text-slate-600');
+                }
+                if (btnFlash) {
+                    btnFlash.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
+                    btnFlash.classList.add('text-slate-600');
+                }
+                cardArea.classList.add('hidden');
+                emptyArea.classList.add('hidden');
+                listArea.classList.remove('hidden');
+                renderMinnaKotobaList();
+            }
+        }
+
+        function renderMinnaKotobaList() {
+            const grid = document.getElementById('minna-kotoba-grid');
+            const q = (document.getElementById('minna-kotoba-search')?.value || '').toLowerCase();
+            const items = getCourseItems().filter(item =>
+                item.char.toLowerCase().includes(q) ||
+                (item.reading || '').toLowerCase().includes(q) ||
+                item.meaning.toLowerCase().includes(q)
+            );
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Belum ada kosakata di ${activeCourseCategory}.</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(item => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-2 shadow-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="kanji-font text-2xl font-bold text-slate-900">${item.char}</span>
+                            <p class="kanji-font text-xs font-semibold text-indigo-600 mt-0.5">${item.reading || '-'}</p>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="speakJapanese('${item.char.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600" title="Dengar">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="openEditModal('${item.id}')" class="p-1.5 rounded-lg bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-600" title="Edit">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteItem('${item.id}')" class="p-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-600" title="Hapus">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-800 border-t border-slate-100 pt-2">${item.meaning}</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function goAddToCurrentCourse() {
+            switchTab('add');
+        }
+
+        // ==================== BUNPOU MANAGEMENT & AI CHECKER ====================
+        function toggleBunpouForm() {
+            const card = document.getElementById('bunpou-form-card');
+            card.classList.toggle('hidden');
+            if (!card.classList.contains('hidden')) {
+                document.getElementById('bunpou-form-title').textContent = `Input Rumus & Pola Kalimat — ${activeCourseCategory}`;
+            }
+        }
+
+        function insertFormulaToken(token) {
+            const area = document.getElementById('bunpou-formation');
+            const current = area.value.trim();
+            area.value = current ? `${current} + ${token}` : token;
+            area.focus();
+        }
+
+        function handleAddBunpou(e) {
+            e.preventDefault();
+            const pattern = document.getElementById('bunpou-pattern').value.trim();
+            const formation = document.getElementById('bunpou-formation').value.trim();
+            const meaning = document.getElementById('bunpou-meaning').value.trim();
+            const example = document.getElementById('bunpou-example').value.trim();
+
+            bunpouList.unshift({
+                id: 'bp-' + Date.now(),
+                category: activeCourseCategory,
+                pattern,
+                formation,
+                meaning,
+                example,
+                userSentences: []
+            });
+            saveData();
+            e.target.reset();
+            toggleBunpouForm();
+            renderBunpouList();
+            showToast('Materi Bunpou berhasil disimpan!');
+        }
+
+        function renderBunpouList() {
+            const container = document.getElementById('bunpou-list-container');
+            const hideFormula = document.getElementById('bunpou-hide-formula-toggle')?.checked;
+            const items = bunpouList.filter(bp => bp.category === activeCourseCategory);
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-2">
+                        <p class="font-bold text-slate-800 text-sm">Belum ada materi Bunpou di ${activeCourseCategory}</p>
+                        <p class="text-xs text-slate-500">Klik tombol <strong>+ Input Rumus Manual</strong> atau <strong>Import PDF Bunpou</strong> di atas untuk mulai mencatat.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map(bp => `
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs space-y-4">
+                    <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                        <div>
+                            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold">${bp.category}</span>
+                            <h4 class="kanji-font text-lg font-bold text-slate-900 mt-1.5">${bp.pattern}</h4>
+                            <p class="text-xs text-slate-600 mt-0.5">${bp.meaning}</p>
+                        </div>
+                        <button onclick="deleteBunpou('${bp.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus Pola">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3.5">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-rose-600 mb-1">Rumus Pembentukan Kalimat</span>
+                        <p class="kanji-font text-sm font-bold text-slate-800 ${hideFormula ? 'blur-xs hover:blur-none transition cursor-pointer select-none' : ''}">
+                            ${bp.formation}
+                        </p>
+                        ${hideFormula ? '<span class="text-[10px] text-rose-500 mt-1 block">Arahkan kursor / klik untuk mengintip rumus</span>' : ''}
+                    </div>
+
+                    ${bp.example ? `
+                        <div class="bg-slate-50 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase text-slate-400">Contoh Kalimat</span>
+                                <p class="kanji-font text-sm text-slate-800 font-medium mt-0.5">${bp.example}</p>
+                            </div>
+                            <button onclick="speakJapanese('${bp.example.replace(/'/g, "\\'")}')" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-indigo-600">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+
+                    <!-- Latihan Ketik Kalimat Sendiri -->
+                    <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                        <label class="block text-xs font-bold text-slate-700">Latihan Membuat Contoh Kalimat Sendiri:</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="user-sentence-input-${bp.id}" placeholder="Ketik kalimat Jepang menggunakan pola ini..." class="kanji-font flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500">
+                            <div class="flex gap-1.5">
+                                <button type="button" onclick="saveUserBunpouSentence('${bp.id}', false)" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Simpan</button>
+                                <button type="button" onclick="saveUserBunpouSentence('${bp.id}', true)" id="btn-ai-check-${bp.id}" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    <span>Koreksi AI</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        ${(bp.userSentences && bp.userSentences.length > 0) ? `
+                            <div class="space-y-2 mt-2">
+                                ${bp.userSentences.map(s => `
+                                    <div class="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3 text-xs space-y-1">
+                                        <div class="flex items-center justify-between">
+                                            <span class="kanji-font font-bold text-slate-800 text-sm">${s.text}</span>
+                                            <button onclick="speakJapanese('${s.text.replace(/'/g, "\\'")}')" class="text-indigo-600 hover:underline text-[11px]">Dengar</button>
+                                        </div>
+                                        ${s.feedback ? `<p class="text-slate-600 leading-relaxed bg-white/80 p-2 rounded-lg border border-emerald-100">${s.feedback}</p>` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function deleteBunpou(id) {
+            bunpouList = bunpouList.filter(bp => bp.id !== id);
+            saveData();
+            renderBunpouList();
+            showToast('Materi Bunpou dihapus.');
+        }
+
+        async function saveUserBunpouSentence(bpId, withAiCheck) {
+            const inputEl = document.getElementById(`user-sentence-input-${bpId}`);
+            const text = inputEl.value.trim();
+            if (!text) {
+                showToast('Ketik kalimat terlebih dahulu.');
+                return;
+            }
+            const bp = bunpouList.find(b => b.id === bpId);
+            if (!bp) return;
+
+            let feedback = '';
+            if (withAiCheck) {
+                const btn = document.getElementById(`btn-ai-check-${bpId}`);
+                const origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.textContent = 'Mengecek...';
+                try {
+                    const prompt = `Kamu adalah guru bahasa Jepang. Periksa kalimat buatan siswa ini: "${text}". Pola tata bahasa yang dipelajari adalah "${bp.pattern}" (${bp.meaning}, rumus: ${bp.formation}). Berikan koreksi singkat dan ramah dalam bahasa Indonesia (maksimal 3 kalimat) mengenai ketepatan partikel, konjugasi, dan contoh perbaikan alami jika ada salah.`;
+                    feedback = await callGeminiText(prompt);
+                } catch (err) {
+                    feedback = 'Gagal terhubung ke AI saat mengecek kalimat, namun kalimat tetap tersimpan.';
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml;
+                }
+            }
+
+            if (!bp.userSentences) bp.userSentences = [];
+            bp.userSentences.unshift({ text, feedback });
+            saveData();
+            inputEl.value = '';
+            renderBunpouList();
+            showToast(withAiCheck ? 'Kalimat disimpan & dikoreksi AI!' : 'Contoh kalimat disimpan!');
+        }
+
+        // ==================== GEMINI AI HELPER & BACAAN AI ====================
+        async function callGeminiText(prompt, imageBase64 = null) {
+            const parts = [{ text: prompt }];
+            if (imageBase64) {
+                parts.push({
+                    inlineData: {
+                        mimeType: 'image/jpeg',
+                        data: imageBase64
+                    }
+                });
+            }
+
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts }]
+                })
+            });
+
+            if (!response.ok) throw new Error(`API Error: ${response.status}`);
+            const data = await response.json();
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        }
+
+        async function generateAiReading() {
+            const cat = document.getElementById('ai-category-select').value;
+            const focus = document.getElementById('ai-focus-select').value;
+            let pool = kanjiList.filter(k => (k.category || 'Kanji N5 Dasar') === cat);
+            if (pool.length === 0) pool = kanjiList;
+
+            const now = Date.now();
+            if (focus === 'due') {
+                const due = pool.filter(k => !k.nextReview || k.nextReview <= now);
+                if (due.length >= 3) pool = due;
+            } else if (focus === 'mastered') {
+                const mast = pool.filter(k => (k.level || 0) >= 2);
+                if (mast.length >= 3) pool = mast;
+            }
+
+            const chosen = [...pool].sort(() => 0.5 - Math.random()).slice(0, 8);
+            const vocabSummary = chosen.map(c => `${c.char} (${c.meaning})`).join(', ');
+
+            const btn = document.getElementById('btn-generate-ai');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div><span>Menyusun Cerita Jepang...</span>`;
+
+            try {
+                const prompt = `Buatlah cerita pendek bahasa Jepang tingkat dasar (N5/N4, 4-6 kalimat) yang natural dan menarik menggunakan beberapa kata berikut: ${vocabSummary}.
+Balas HANYA dalam format JSON valid tanpa markdown backticks seperti ini:
+{
+  "title": "Judul Cerita (Indonesia)",
+  "japanese": "Teks cerita lengkap dengan Kanji",
+  "hiragana": "Teks cerita lengkap dalam Hiragana agar mudah dibaca",
+  "indonesian": "Terjemahan lengkap dalam bahasa Indonesia",
+  "usedWords": ["Kata1 (arti)", "Kata2 (arti)"]
+}`;
+                const raw = await callGeminiText(prompt);
+                const cleanJson = raw.replace(/```json|```/g, '').trim();
+                const parsed = JSON.parse(cleanJson);
+
+                document.getElementById('ai-story-title').textContent = parsed.title || 'Cerita Latihan';
+                document.getElementById('ai-story-jp').textContent = parsed.japanese || '';
+                document.getElementById('ai-story-kana').textContent = parsed.hiragana || '';
+                document.getElementById('ai-story-id').textContent = parsed.indonesian || '';
+                document.getElementById('ai-story-vocab').innerHTML = (parsed.usedWords || []).map(w =>
+                    `<span class="kanji-font px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold">${w}</span>`
+                ).join('');
+
+                document.getElementById('ai-reading-result').classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal membuat bacaan AI. Coba lagi sesaat.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+                lucide.createIcons();
+            }
+        }
+
+        // ==================== DAFTAR & FILTER SEMUA MATERI ====================
+        function syncCategoryDropdowns() {
+            const cats = getAllSelectableCategories();
+            const listFilter = document.getElementById('list-category-filter');
+            const targetSel = document.getElementById('active-target-category');
+            const editCatSel = document.getElementById('edit-category');
+
+            if (listFilter) {
+                const prev = listFilter.value;
+                listFilter.innerHTML = `<option value="all">Semua Kategori</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+                if (prev) listFilter.value = prev;
+            }
+            if (targetSel) {
+                targetSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+                targetSel.value = activeCourseCategory;
+            }
+            if (editCatSel) {
+                editCatSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+        }
+
+        function renderList() {
+            const grid = document.getElementById('kanji-grid');
+            const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+            const selectedCat = document.getElementById('list-category-filter')?.value || 'all';
+            const selectedStatus = document.getElementById('list-status-filter')?.value || 'all';
+
+            const filtered = kanjiList.filter(item => {
+                const cat = item.category || 'Kanji N5 Dasar';
+                const matchCat = selectedCat === 'all' || cat === selectedCat;
+                const matchStatus = selectedStatus === 'all' ||
+                    (selectedStatus === 'due' && (item.level || 0) < 2) ||
+                    (selectedStatus === 'mastered' && (item.level || 0) >= 2);
+                const matchQuery = !query ||
+                    item.char.toLowerCase().includes(query) ||
+                    item.meaning.toLowerCase().includes(query) ||
+                    (item.reading || '').toLowerCase().includes(query) ||
+                    (item.onyomi || '').toLowerCase().includes(query) ||
+                    (item.kunyomi || '').toLowerCase().includes(query);
+                return matchCat && matchStatus && matchQuery;
+            });
+
+            document.getElementById('filtered-count').textContent = filtered.length;
+            const slice = filtered.slice(0, 150);
+
+            if (slice.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Tidak ada materi yang cocok dengan filter pencarian.</div>`;
+                return;
+            }
+
+            grid.innerHTML = slice.map(item => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-2.5 shadow-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">${item.category || 'Kanji N5 Dasar'}</span>
+                            <div class="kanji-font text-3xl font-bold text-slate-900 mt-1">${item.char}</div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="speakJapanese('${item.char.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600" title="Dengar">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="openEditModal('${item.id}')" class="p-1.5 rounded-lg bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-600" title="Edit">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteItem('${item.id}')" class="p-1.5 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-600" title="Hapus">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-xs space-y-1">
+                        ${item.type === 'kanji'
+                            ? `<p class="kanji-font text-slate-600"><span class="text-rose-600 font-bold">On:</span> ${item.onyomi || '-'} • <span class="text-sky-600 font-bold">Kun:</span> ${item.kunyomi || '-'}</p>`
+                            : `<p class="kanji-font text-indigo-600 font-semibold">${item.reading || '-'}</p>`
+                        }
+                        <p class="text-sm font-bold text-slate-800 pt-1 border-t border-slate-100">${item.meaning}</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function deleteItem(id) {
+            kanjiList = kanjiList.filter(k => k.id !== id);
+            saveData();
+            updateStats();
+            renderList();
+            if (!document.getElementById('minna-kotoba-list-area').classList.contains('hidden')) {
+                renderMinnaKotobaList();
+            }
+            showToast('Item dihapus.');
+        }
+
+        function openEditModal(id) {
+            const item = kanjiList.find(k => k.id === id);
+            if (!item) return;
+            syncCategoryDropdowns();
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('edit-category').value = item.category || 'Kanji N5 Dasar';
+            document.getElementById('edit-type').value = item.type || 'kotoba';
+            document.getElementById('edit-char').value = item.char;
+            document.getElementById('edit-meaning').value = item.meaning;
+            document.getElementById('edit-onyomi').value = item.onyomi || '';
+            document.getElementById('edit-kunyomi').value = item.kunyomi || '';
+            document.getElementById('edit-reading').value = item.reading || '';
+            document.getElementById('edit-notes').value = item.notes || '';
+            toggleEditFields();
+            document.getElementById('edit-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+        }
+
+        function toggleEditFields() {
+            const type = document.getElementById('edit-type').value;
+            document.getElementById('edit-kanji-fields').classList.toggle('hidden', type !== 'kanji');
+            document.getElementById('edit-kotoba-fields').classList.toggle('hidden', type === 'kanji');
+        }
+
+        function handleSaveEdit(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const item = kanjiList.find(k => k.id === id);
+            if (!item) return;
+
+            item.category = document.getElementById('edit-category').value;
+            item.type = document.getElementById('edit-type').value;
+            item.char = document.getElementById('edit-char').value.trim();
+            item.meaning = document.getElementById('edit-meaning').value.trim();
+            item.onyomi = document.getElementById('edit-onyomi').value.trim() || '-';
+            item.kunyomi = document.getElementById('edit-kunyomi').value.trim() || '-';
+            item.reading = document.getElementById('edit-reading').value.trim();
+            item.notes = document.getElementById('edit-notes').value.trim();
+
+            saveData();
+            closeEditModal();
+            updateStats();
+            renderList();
+            if (!document.getElementById('minna-kotoba-list-area').classList.contains('hidden')) {
+                renderMinnaKotobaList();
+            }
+            showToast('Perubahan berhasil disimpan!');
+        }
+
+        // ==================== INPUT MANUAL & UPLOAD PDF ====================
+        function toggleFormFields() {
+            const type = document.getElementById('input-type').value;
+            document.getElementById('kanji-only-fields').classList.toggle('hidden', type !== 'kanji');
+            document.getElementById('kotoba-only-fields').classList.toggle('hidden', type === 'kanji');
+        }
+
+        function handleAddKanji(e) {
+            e.preventDefault();
+            const targetCat = document.getElementById('active-target-category').value || activeCourseCategory;
+            const type = document.getElementById('input-type').value;
+            const char = document.getElementById('input-char').value.trim();
+            const meaning = document.getElementById('input-meaning').value.trim();
+            const onyomi = document.getElementById('input-onyomi').value.trim();
+            const kunyomi = document.getElementById('input-kunyomi').value.trim();
+            const reading = document.getElementById('input-reading').value.trim();
+            const notes = document.getElementById('input-notes').value.trim();
+
+            kanjiList.unshift({
+                id: 'item-' + Date.now(),
+                category: targetCat,
+                type,
+                char,
+                meaning,
+                onyomi: type === 'kanji' ? (onyomi || '-') : '-',
+                kunyomi: type === 'kanji' ? (kunyomi || '-') : (reading || '-'),
+                reading: reading || kunyomi || onyomi || '-',
+                notes,
+                level: 0,
+                nextReview: 0
+            });
+
+            saveData();
+            updateStats();
+            e.target.reset();
+            toggleFormFields();
+            showToast(`Berhasil ditambahkan ke ${targetCat}!`);
+        }
+
+        async function handlePdfUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const targetCat = document.getElementById('active-target-category').value || activeCourseCategory;
+            const loadingBox = document.getElementById('pdf-loading');
+            const statusText = document.getElementById('pdf-status-text');
+            const progressPercent = document.getElementById('pdf-progress-percent');
+            const progressBar = document.getElementById('pdf-progress-bar');
+            const resultBanner = document.getElementById('pdf-result-banner');
+
+            loadingBox.classList.remove('hidden');
+            resultBanner.classList.add('hidden');
+            let addedCount = 0;
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const totalPages = pdf.numPages;
+
+                for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                    const pct = Math.round(((pageNum - 1) / totalPages) * 100);
+                    statusText.textContent = `Memproses halaman ${pageNum} dari ${totalPages}...`;
+                    progressPercent.textContent = `${pct}%`;
+                    progressBar.style.width = `${pct}%`;
+
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+                    const rawText = textContent.items.map(i => i.str).join(' ').trim();
+                    const hasJpChars = /[\u3040-\u30ff\u4e00-\u9faf]/.test(rawText) && rawText.length > 20;
+
+                    let aiPrompt = `Ekstrak seluruh daftar Kanji atau Kosakata Jepang dari materi ini menjadi array JSON valid tanpa markdown backticks.
+Format tiap objek:
+{"type": "kanji" atau "kotoba", "char": "Karakter Jepang", "reading": "Cara baca hiragana", "onyomi": "Katakana jika kanji satuan", "kunyomi": "Hiragana jika kanji satuan", "meaning": "Arti bahasa Indonesia"}`;
+
+                    let rawAiResponse = '';
+                    if (hasJpChars) {
+                        rawAiResponse = await callGeminiText(`${aiPrompt}\n\nTeks halaman:\n${rawText}`);
+                    } else {
+                        const viewport = page.getViewport({ scale: 1.6 });
+                        const canvas = document.createElement('canvas');
+                        canvas.width = viewport.width;
+                        canvas.height = viewport.height;
+                        const ctx = canvas.getContext('2d');
+                        await page.render({ canvasContext: ctx, viewport }).promise;
+                        const base64Img = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+                        rawAiResponse = await callGeminiText(aiPrompt, base64Img);
+                    }
+
+                    const cleanJson = rawAiResponse.replace(/```json|```/g, '').trim();
+                    const match = cleanJson.match(/\[[\s\S]*\]/);
+                    if (match) {
+                        const extracted = JSON.parse(match[0]);
+                        extracted.forEach((entry, idx) => {
+                            if (!entry.char || !entry.meaning) return;
+                            const exists = kanjiList.some(k => k.category === targetCat && k.char === entry.char.trim());
+                            if (!exists) {
+                                kanjiList.unshift({
+                                    id: `pdf-${Date.now()}-${pageNum}-${idx}`,
+                                    category: targetCat,
+                                    type: entry.type === 'kanji' ? 'kanji' : 'kotoba',
+                                    char: entry.char.trim(),
+                                    reading: (entry.reading || '').trim(),
+                                    onyomi: (entry.onyomi || '-').trim(),
+                                    kunyomi: (entry.kunyomi || '-').trim(),
+                                    meaning: entry.meaning.trim(),
+                                    notes: `Import PDF (${file.name})`,
+                                    level: 0,
+                                    nextReview: 0
+                                });
+                                addedCount++;
+                            }
+                        });
+                        saveData();
+                    }
+                }
+
+                progressPercent.textContent = '100%';
+                progressBar.style.width = '100%';
+                statusText.textContent = 'Selesai!';
+
+                document.getElementById('pdf-result-text').textContent = `Berhasil menambahkan ${addedCount} kosakata/kanji baru ke "${targetCat}"!`;
+                const openBtn = document.getElementById('btn-open-imported-course');
+                openBtn.onclick = () => openCourseMenu(targetCat);
+                resultBanner.classList.remove('hidden');
+                updateStats();
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kesalahan saat membaca file PDF.');
+            } finally {
+                setTimeout(() => loadingBox.classList.add('hidden'), 800);
+                event.target.value = '';
+            }
+        }
+
+        async function handleBunpouPdfUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            showToast('Membaca PDF Bunpou dengan AI...');
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let added = 0;
+
+                for (let p = 1; p <= pdf.numPages; p++) {
+                    const page = await pdf.getPage(p);
+                    const textContent = await page.getTextContent();
+                    const rawText = textContent.items.map(i => i.str).join(' ').trim();
+                    const prompt = `Ekstrak daftar pola tata bahasa Jepang (Bunpou) dari teks berikut menjadi array JSON valid tanpa markdown backticks:
+[{"pattern": "Pola kalimat", "formation": "Rumus pembentukan", "meaning": "Arti/fungsi", "example": "Contoh kalimat Jepang"}]
+Teks:\n${rawText}`;
+                    const res = await callGeminiText(prompt);
+                    const match = res.replace(/```json|```/g, '').match(/\[[\s\S]*\]/);
+                    if (match) {
+                        const list = JSON.parse(match[0]);
+                        list.forEach((item, idx) => {
+                            if (item.pattern && item.meaning) {
+                                bunpouList.unshift({
+                                    id: `bp-pdf-${Date.now()}-${p}-${idx}`,
+                                    category: activeCourseCategory,
+                                    pattern: item.pattern.trim(),
+                                    formation: (item.formation || '-').trim(),
+                                    meaning: item.meaning.trim(),
+                                    example: (item.example || '').trim(),
+                                    userSentences: []
+                                });
+                                added++;
+                            }
+                        });
+                    }
+                }
+                saveData();
+                renderBunpouList();
+                showToast(`Berhasil mengimpor ${added} pola Bunpou ke ${activeCourseCategory}!`);
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal mengekstrak PDF Bunpou.');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function speakJapanese(text) {
+            if (!text || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text.replace(/[~～()（）]/g, ''));
+            utter.lang = 'ja-JP';
+            utter.rate = 0.9;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // ==================== KUIS CEPAT, BACKUP & SHORTCUT KEYBOARD ====================
+        function openQuizModal() {
+            const pool = getCourseItems();
+            if (pool.length < 4) {
+                showToast('Minimal butuh 4 materi di kategori ini untuk memulai kuis.');
+                return;
+            }
+            const shuffled = [...pool].sort(() => 0.5 - Math.random()).slice(0, 10);
+            quizState = {
+                questions: shuffled.map(target => {
+                    const askReading = Math.random() > 0.5 && target.reading && target.reading !== '-';
+                    const correctText = askReading ? target.reading : target.meaning;
+                    const distractors = pool
+                        .filter(p => p.id !== target.id)
+                        .sort(() => 0.5 - Math.random())
+                        .slice(0, 3)
+                        .map(d => askReading ? (d.reading || d.meaning) : d.meaning);
+                    const options = [correctText, ...distractors].sort(() => 0.5 - Math.random());
+                    return {
+                        char: target.char,
+                        hint: askReading ? 'Pilih cara baca yang tepat:' : 'Pilih arti yang tepat:',
+                        correct: correctText,
+                        options
+                    };
+                }),
+                index: 0,
+                score: 0,
+                locked: false
+            };
+
+            document.getElementById('quiz-header-title').textContent = `Kuis — ${activeCourseCategory}`;
+            document.getElementById('quiz-question-area').classList.remove('hidden');
+            document.getElementById('quiz-result-area').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+            renderQuizQuestion();
+            lucide.createIcons();
+        }
+
+        function closeQuizModal() {
+            document.getElementById('quiz-modal').classList.add('hidden');
+        }
+
+        function renderQuizQuestion() {
+            const q = quizState.questions[quizState.index];
+            quizState.locked = false;
+            document.getElementById('quiz-progress-label').textContent = `Soal ${quizState.index + 1} dari ${quizState.questions.length}`;
+            document.getElementById('quiz-prompt-hint').textContent = q.hint;
+            document.getElementById('quiz-char').textContent = q.char;
+
+            const optsEl = document.getElementById('quiz-options');
+            optsEl.innerHTML = q.options.map((opt, idx) => `
+                <button type="button" onclick="answerQuiz(${idx})" id="quiz-opt-${idx}" class="kanji-font w-full text-left px-4 py-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 text-sm font-semibold text-slate-800 transition">
+                    ${opt}
+                </button>
+            `).join('');
+        }
+
+        function answerQuiz(optIdx) {
+            if (quizState.locked) return;
+            quizState.locked = true;
+            const q = quizState.questions[quizState.index];
+            const chosen = q.options[optIdx];
+            const isCorrect = chosen === q.correct;
+            if (isCorrect) quizState.score++;
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                if (opt === q.correct) {
+                    btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-800');
+                } else if (idx === optIdx && !isCorrect) {
+                    btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-800');
+                }
+            });
+
+            setTimeout(() => {
+                quizState.index++;
+                if (quizState.index < quizState.questions.length) {
+                    renderQuizQuestion();
+                } else {
+                    incrementDailyProgress();
+                    document.getElementById('quiz-question-area').classList.add('hidden');
+                    document.getElementById('quiz-result-area').classList.remove('hidden');
+                    document.getElementById('quiz-score-text').textContent = `Skor kamu: ${quizState.score} dari ${quizState.questions.length} benar!`;
+                }
+            }, 850);
+        }
+
+        function exportJson() {
+            const payload = {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                kanjiList,
+                bunpouList,
+                babTitles
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `kanjimaster-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File backup JSON berhasil diunduh!');
+        }
+
+        function importJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.kanjiList)) kanjiList = data.kanjiList;
+                    if (Array.isArray(data.bunpouList)) bunpouList = data.bunpouList;
+                    if (data.babTitles && typeof data.babTitles === 'object') babTitles = data.babTitles;
+                    saveData();
+                    updateStats();
+                    renderList();
+                    showToast('Data backup berhasil dipulihkan!');
+                } catch (err) {
+                    showToast('Format file JSON tidak valid.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function resetToN5Default() {
+            const defaults = buildDefaultN5List();
+            const existingIds = new Set(kanjiList.map(k => k.id));
+            let restored = 0;
+            defaults.forEach(item => {
+                if (!existingIds.has(item.id)) {
+                    kanjiList.push(item);
+                    restored++;
+                }
+            });
+            saveData();
+            updateStats();
+            renderList();
+            showToast(restored > 0 ? `${restored} materi Kanji N5 dipulihkan!` : 'Semua 324 materi N5 sudah lengkap.');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (document.getElementById('view-study').classList.contains('hidden')) return;
+            if (document.getElementById('study-card-area').classList.contains('hidden')) return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                skipNextCard();
+            } else if (isFlipped && ['1', '2', '3'].includes(e.key)) {
+                e.preventDefault();
+                if (e.key === '1') rateCard('hard');
+                if (e.key === '2') rateCard('good');
+                if (e.key === '3') rateCard('easy');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            openCourseMenu('Kanji N5 Dasar');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
