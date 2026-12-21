@@ -155,7 +155,7 @@
                         <i data-lucide="list" class="w-3.5 h-3.5"></i>
                         <span>Daftar</span>
                     </button>
-                    <button onclick="openQuizModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition flex items-center gap-1">
+                    <button onclick="openQuizSetup()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition flex items-center gap-1">
                         <i data-lucide="zap" class="w-3.5 h-3.5"></i>
                         <span>Kuis Cepat</span>
                     </button>
@@ -811,7 +811,7 @@
         Mulai Kuis Sekarang
     </button>
 </div>
-            <div id="quiz-question-area" class="space-y-4">
+           <div id="quiz-question-area" class="hidden space-y-4"> 
                 <div class="bg-slate-50 rounded-2xl p-6 text-center space-y-2 border border-slate-200/70">
                     <span id="quiz-prompt-hint" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Apa arti / bacaan kata ini?</span>
                     <div id="quiz-char" class="kanji-font text-5xl font-bold text-slate-900 py-2">水</div>
@@ -2907,71 +2907,7 @@ if (typeof saveData === 'function') saveData();
         list.appendChild(card);
     });
 }
-        let filteredQuizState = {
-    questions: [],
-    currentIndex: 0,
-    score: 0
-};
-
-function openQuizSetup() {
-    document.getElementById('quiz-modal')?.classList.remove('hidden');
-    document.getElementById('quiz-setup-area')?.classList.remove('hidden');
-    document.getElementById('quiz-question-area')?.classList.add('hidden');
-}
-
-function beginFilteredQuiz() {
-    if (typeof kanjiList === 'undefined' || !Array.isArray(kanjiList) || kanjiList.length === 0) {
-        alert('Data Kanji masih kosong.');
-        return;
-    }
-
-    const typeFilter = document.getElementById('quiz-type-select')?.value || 'all';
-    const levelFilter = document.getElementById('quiz-filter-select')?.value || 'all';
-    const percent = parseInt(document.getElementById('quiz-percent-select')?.value, 10) || 50;
-
-    let pool = kanjiList.filter(k => k.char && k.meaning);
-
-    // 1. Filter Jenis Materi (Kanji Satuan vs Kotoba)
-    if (typeFilter === 'kanji') {
-        pool = pool.filter(k => k.type === 'kanji' || (!k.type && [...k.char].length === 1));
-    } else if (typeFilter === 'kotoba') {
-        pool = pool.filter(k => k.type === 'kotoba' || (!k.type && [...k.char].length > 1));
-    }
-
-    // 2. Filter Status Hafalan
-    if (levelFilter === 'mastered') {
-        pool = pool.filter(k => (k.level || 0) >= 2);
-    } else if (levelFilter === 'learning') {
-        pool = pool.filter(k => (k.level || 0) < 2);
-    }
-
-    if (pool.length === 0) {
-        alert('Tidak ada data yang cocok dengan filter tersebut.');
-        return;
-    }
-
-    // 3. Acak dan ambil sesuai persentase (minimal 1 soal)
-    const shuffled = [...pool].sort(() => 0.5 - Math.random());
-    const count = Math.max(1, Math.round((percent / 100) * shuffled.length));
-
-    filteredQuizState = {
-        questions: shuffled.slice(0, count),
-        currentIndex: 0,
-        score: 0
-    };
-
-    // Sembunyikan setup, tampilkan area soal
-    document.getElementById('quiz-setup-area')?.classList.add('hidden');
-    document.getElementById('quiz-question-area')?.classList.remove('hidden');
-
-    // Jika aplikasi aslimu sudah punya variabel/fungsi kuis sendiri (mis. renderQuizQuestion),
-    // tinggal sambungkan di sini. Contoh umum:
-    if (typeof renderQuizQuestion === 'function') {
-        renderQuizQuestion();
-    } else if (typeof showQuizQuestion === 'function') {
-        showQuizQuestion();
-    }
-}
+      
         let filteredQuizState = {
     questions: [],
     currentIndex: 0,
